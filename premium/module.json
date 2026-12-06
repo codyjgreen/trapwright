@@ -19,6 +19,6 @@
       { "id": "psfx-patreon", "type": "module", "reason": "Sound effects for each trap in place of the built-in sound." }
     ]
   },
-  "url": "https://github.com/codyjgreen/trapwright-premium",
+  "url": "https://github.com/codyjgreen/trapwright",
   "license": "LICENSE"
 }
