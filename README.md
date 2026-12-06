@@ -56,7 +56,9 @@ constellation floors, trapped chests, chained traps, a trap generator and Touch 
 | `setState(trapOrUuid, "arm" \| "disarm" \| "reveal" \| "hide" \| "reset")` | Change a trap's state (active GM) |
 | `registerFxProvider({ id, priority, available(), play(context) })` | Add an effects player |
 
-Hooks: `trapwright.ready(api)`, `trapwright.triggered(behavior, results)`, `trapwright.stateChanged(behavior, state)`.
+Hooks: `trapwright.ready(api)`, `trapwright.triggered(behavior, results)`, `trapwright.stateChanged(behavior, state)`,
+`trapwright.feedback(behavior, options)` (every client, before the built-in sound and flash; set `options.sound = null`
+after playing your own sound).
 
 ## Known limits
 

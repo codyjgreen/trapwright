@@ -3,7 +3,7 @@
  * @module trapwright-premium/main
  */
 import { MAX_CHAIN_DEPTH, dueSteps, normalizeLinks, planChain } from "./chains.mjs";
-import { createCuratedProvider, playLocalShake } from "./fx-curated.mjs";
+import { createCuratedProvider, playLocalShake, playLocalSound } from "./fx-curated.mjs";
 import { createChestHandler } from "./chests.mjs";
 import { handleOpenRequest, openChestDialog, placeChest, renderChestButton } from "./chests-ui.mjs";
 import { openConstellation } from "./constellation-ui.mjs";
@@ -30,6 +30,19 @@ Hooks.once("trapwright.ready", api => {
     sequence: () => new globalThis.Sequence(),
     reducedMotion
   }));
+  // PSFX sounds replace the built-in sound on each client that has the trap's sound available.
+  Hooks.on("trapwright.feedback", (behavior, feedback) => {
+    if ( !feedback.sound || !sequencerActive() ) return;
+    try {
+      const played = playLocalSound(behavior.system.presetId, {
+        exists: key => globalThis.Sequencer.Database.entryExists(key),
+        sequence: () => new globalThis.Sequence()
+      });
+      if ( played ) feedback.sound = null;
+    } catch ( error ) {
+      console.error("Trapwright Premium sound", error);
+    }
+  });
   // Every client shakes its own screen, so each player's reduced-motion preference is respected.
   Hooks.on("trapwright.stateChanged", (behavior, state) => {
     if ( state !== "triggered" || !sequencerActive() ) return;

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "./helpers/foundry-stub.mjs";
 import { dueSteps, MAX_CHAIN_DEPTH, normalizeLinks, planChain } from "../src/chains.mjs";
-import { buildSequence, createCuratedProvider, CURATED, playLocalShake } from "../src/fx-curated.mjs";
+import { buildSequence, createCuratedProvider, CURATED, playLocalShake, playLocalSound } from "../src/fx-curated.mjs";
 import { candidates, generateTraps, seededRandom } from "../src/generator.mjs";
 import { areaFromBounds } from "../src/generator-ui.mjs";
 import { stepPuzzle } from "../src/puzzle-logic.mjs";
@@ -158,4 +158,14 @@ test("Touch Deck actions list, change and trigger traps without overwriting Touc
   assert.equal(deck.actions["trapwright.list"], "theirs");
   assert.equal(typeof deck.actions["trapwright.trigger"], "function");
   assert.equal(installTouchDeckActions({ actions: Object.freeze({}) }, actions), false);
+});
+
+test("curated sounds play locally from the first available key, otherwise the built-in sound stays", () => {
+  const played = [];
+  const seq = () => ({ sound: () => { const s = { file: k => { played.push(k); return s; }, volume: () => s, play: o => played.push(o) }; return s; } });
+  const sounds = { "srd.hidden-pit": ["psfx.patreon-only", "psfx.free"] };
+  assert.equal(playLocalSound("srd.hidden-pit", { exists: k => k === "psfx.free", sequence: seq, sounds }), true);
+  assert.deepEqual(played, ["psfx.free", { local: true }]);
+  assert.equal(playLocalSound("srd.hidden-pit", { exists: () => false, sequence: seq, sounds }), false);
+  assert.equal(playLocalSound("srd.spiked-pit", { exists: () => true, sequence: seq, sounds }), false);
 });

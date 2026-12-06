@@ -142,7 +142,10 @@ Hooks.once("ready", () => {
     if ( changes.system.state !== "triggered" ) return;
     if ( !game.settings.get(MODULE_ID, "feedback") ) return;
     const preset = palette?.registry.get(behavior.system.presetId);
-    playTrapFeedback(behavior, { sound: preset?.sound ?? DEFAULT_SOUND });
+    // Add-ons may replace the sound (set it to null after playing their own) or skip the flash.
+    const feedback = { sound: preset?.sound ?? DEFAULT_SOUND, flash: true };
+    Hooks.callAll("trapwright.feedback", behavior, feedback);
+    playTrapFeedback(behavior, feedback);
   });
   sceneTraps = new SceneTraps(controller, onTrapResult, () => palette?.registry);
   services.manage = (behavior, action) => controller.manage(behavior, action);

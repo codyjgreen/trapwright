@@ -14,7 +14,9 @@
     "requires": [{ "id": "trapwright", "type": "module", "compatibility": { "minimum": "0.1.0" } }],
     "recommends": [
       { "id": "sequencer", "type": "module", "reason": "Plays the curated trap animations." },
-      { "id": "JB2A_DnD5e", "type": "module", "reason": "Free animation library for the curated effects." }
+      { "id": "JB2A_DnD5e", "type": "module", "reason": "Free animation library for the curated effects." },
+      { "id": "jb2a_patreon", "type": "module", "reason": "Richer variants of the curated effects (animated spike traps, sandstone rocks and more)." },
+      { "id": "psfx-patreon", "type": "module", "reason": "Sound effects for each trap in place of the built-in sound." }
     ]
   },
   "url": "https://github.com/codyjgreen/trapwright-premium",

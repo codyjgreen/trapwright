@@ -11,7 +11,7 @@ export const CURATED = Object.freeze({
     { shake: { duration: 400, strength: 6 } }
   ],
   "srd.poisoned-darts": [
-    { at: "origin", to: "targets", keys: ["jb2a.dart.01.throw.physical.green", "jb2a.arrow.poison.green.01"] }
+    { at: "origin", to: "targets", keys: ["jb2a.dart.01.throw.physical.white", "jb2a.arrow.poison.green.01"] }
   ],
   "srd.collapsing-roof": [
     { at: "region", keys: ["jb2a.falling_rocks.top.2x1.grey", "jb2a.falling_rocks.top.1x1.grey"], scaleToRegion: true },
@@ -23,7 +23,7 @@ export const CURATED = Object.freeze({
     { shake: { duration: 300, strength: 4 } }
   ],
   "srd.spiked-pit": [
-    { at: "targets", keys: ["jb2a.impact.ground_crack.orange.02", "jb2a.impact.ground_crack.orange.01"], scaleToToken: 1.6 },
+    { at: "targets", keys: ["jb2a.spike_trap.05x05ft.top.base.normal.01", "jb2a.impact.ground_crack.orange.02", "jb2a.impact.ground_crack.orange.01"], scaleToToken: 1.4 },
     { at: "targets", delay: 300, keys: ["jb2a.ice_spikes.radial.burst.white"], scaleToToken: 1.2 },
     { shake: { duration: 300, strength: 5 } }
   ],
@@ -43,7 +43,7 @@ export const CURATED = Object.freeze({
   // Pack 1: Tomb of the Sun King.
   "sun-king.sand-flood": [
     { at: "region", keys: ["jb2a.ambient_fog.001.complete.large.white"], scaleToRegion: true, duration: 4000 },
-    { at: "region", delay: 300, keys: ["jb2a.falling_rocks.top.2x1.grey", "jb2a.falling_rocks.top.1x1.grey"], scaleToRegion: true },
+    { at: "region", delay: 300, keys: ["jb2a.falling_rocks.top.2x1.sandstone", "jb2a.falling_rocks.top.2x1.grey", "jb2a.falling_rocks.top.1x1.grey"], scaleToRegion: true },
     { shake: { duration: 1200, strength: 8 } }
   ],
   "sun-king.scarab-urn": [
@@ -55,15 +55,15 @@ export const CURATED = Object.freeze({
     { shake: { duration: 300, strength: 6 } }
   ],
   "sun-king.collapsing-stairs": [
-    { at: "region", keys: ["jb2a.falling_rocks.top.2x1.grey", "jb2a.falling_rocks.top.1x1.grey"], scaleToRegion: true },
+    { at: "region", keys: ["jb2a.falling_rocks.top.2x1.sandstone", "jb2a.falling_rocks.top.2x1.grey", "jb2a.falling_rocks.top.1x1.grey"], scaleToRegion: true },
     { shake: { duration: 600, strength: 8 } }
   ],
   "sun-king.mummy-dust": [
-    { at: "area", keys: ["jb2a.fog_cloud.01.white", "jb2a.ambient_fog.001.complete.large.white"], duration: 4000 },
+    { at: "area", keys: ["jb2a.fog_cloud.02.green", "jb2a.fog_cloud.01.white", "jb2a.ambient_fog.001.complete.large.white"], duration: 4000 },
     { at: "targets", delay: 500, keys: ["jb2a.toll_the_dead.green.skull_smoke"], scaleToToken: 1.2 }
   ],
   "sun-king.cursed-gold": [
-    { at: "targets", keys: ["jb2a.icon.fear.dark_purple", "jb2a.markers.fear.dark_purple.01"], scaleToToken: 1, duration: 2500 }
+    { at: "targets", keys: ["jb2a.condition.curse.01.001.purple", "jb2a.icon.fear.dark_purple", "jb2a.markers.fear.dark_purple.01"], scaleToToken: 1, duration: 2500 }
   ],
   "sun-king.blade-pendulum": [
     { at: "targets", keys: ["jb2a.melee_generic.slash.01.orange"], scaleToToken: 1.6 }
@@ -138,6 +138,40 @@ export function playLocalShake(presetId, { exists, sequence, reducedMotion, cura
   if ( !shake || reducedMotion ) return false;
   if ( !steps.some(step => step.keys?.some(key => exists(key))) ) return false;
   void sequence().canvasPan().shake({ ...shake, rotation: false }).play({ local: true });
+  return true;
+}
+
+/**
+ * Sound effects from PSFX (Peri's Sound Effects) through Sequencer, in preference order. Played by
+ * each client for itself in place of the free core's built-in sound. Filled from the PSFX database.
+ */
+export const CURATED_SOUNDS = Object.freeze({
+  "srd.fire-casting-statue": ["psfx.creature.dragons.attacks.breath.small.fire"],
+  "srd.poisoned-darts": ["psfx.ranged-weapons.longbow"],
+  "srd.collapsing-roof": ["psfx.creature.movement.burrow.breach", "psfx.impacts.bludgeoning"],
+  "srd.hidden-pit": ["psfx.impacts.bludgeoning"],
+  "srd.spiked-pit": ["psfx.impacts.slashing.v1", "psfx.impacts.bludgeoning"],
+  "srd.falling-net": ["psfx.1st-level-spells.entangle.vines.v1.001.intro"],
+  "srd.poisoned-needle": ["psfx.cantrips.poison-spray.v1"],
+  "original.alarm-tripwire": ["psfx.cantrips.toll-the-dead.ominous-bell"],
+  "sun-king.sand-flood": ["psfx.creature.movement.burrow.breach"],
+  "sun-king.scarab-urn": ["psfx.impacts.slashing.v1"],
+  "sun-king.sarcophagus-lid": ["psfx.impacts.bludgeoning"],
+  "sun-king.collapsing-stairs": ["psfx.creature.movement.burrow.breach", "psfx.impacts.bludgeoning"],
+  "sun-king.mummy-dust": ["psfx.impacts.magicaleffects.necrotic"],
+  "sun-king.cursed-gold": ["psfx.cantrips.toll-the-dead.ominous-bell"],
+  "sun-king.blade-pendulum": ["psfx.weapon-swooshes.heavy.v1.group01"],
+  "sun-king.false-door": ["psfx.doors.hall.open.wooden", "psfx.impacts.slashing.v1"]
+});
+
+/**
+ * Play this trap's curated sound on this client only.
+ * @returns {boolean}  Whether a sound was played (the caller then skips the built-in sound).
+ */
+export function playLocalSound(presetId, { exists, sequence, volume = 0.6, sounds = CURATED_SOUNDS }) {
+  const key = sounds[presetId]?.find(candidate => exists(candidate));
+  if ( !key ) return false;
+  void sequence().sound().file(key).volume(volume).play({ local: true });
   return true;
 }
 

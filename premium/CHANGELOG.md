@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- PSFX (Peri's Sound Effects) sounds for 16 traps, played on each player's client in place of the built-in sound.
+- JB2A Patreon picks checked against the real library: animated spike trap, thrown darts, sandstone rocks, curse and green fog. JB2A Free is used when Patreon is not installed.
 - Screen shake plays on each client separately and respects each player's reduced-motion setting and the Trapwright sound-and-flash setting.
 - Curated effects for all nine free presets. Uses JB2A Patreon files when installed, falls back to JB2A Free, and skips missing files.
 - Puzzle plates: a new Region behavior. Step on plates in order to disarm a linked trap; a wrong plate sets it off.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.1.0 — Unreleased
+- New `trapwright.feedback` hook so add-ons can replace the built-in sound.
 - Players now see the trap flash when a trap hidden from them goes off and is revealed.
 - Nine starter presets: seven SRD 5.2.1 traps (Collapsing Roof, Falling Net, Fire-Casting Statue, Hidden Pit,
   Poisoned Darts, Poisoned Needle, Spiked Pit) and two originals (Alarm Tripwire, Slick Floor), scaled by party level.

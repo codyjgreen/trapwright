@@ -89,3 +89,21 @@ test("constellation tiles lay out in order without overlapping and link the trap
     assert.ok(lang[`TRAPWRIGHT_PREMIUM.Constellation.${key}`], key);
   }
 });
+
+test("every curated key resolves in JB2A Patreon and every curated sound in PSFX", async () => {
+  const { CURATED_SOUNDS } = await import("../src/fx-curated.mjs");
+  const lines = file => readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8").split("\n").filter(Boolean);
+  // Sequencer accepts a folder path (it picks a variant), so a key resolves if it or a child is listed.
+  const resolves = list => key => list.some(entry => entry === key || entry.startsWith(`${key}.`));
+  const patreon = resolves(lines("jb2a-patreon-keys.txt"));
+  const psfx = resolves(lines("psfx-keys.txt"));
+  for ( const [id, steps] of Object.entries(CURATED) ) {
+    for ( const step of steps.filter(step => step.keys) ) {
+      assert.ok(patreon(step.keys[0]), `${id}: first choice ${step.keys[0]} exists in JB2A Patreon`);
+    }
+  }
+  for ( const [id, keys] of Object.entries(CURATED_SOUNDS) ) {
+    for ( const key of keys ) assert.ok(psfx(key), `${id}: ${key}`);
+  }
+  assert.ok(Object.keys(CURATED_SOUNDS).length >= 15);
+});
