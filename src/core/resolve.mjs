@@ -4,7 +4,7 @@ import { SAVE_SUCCESS } from "../config.mjs";
  * Calculate one target's damage and conditions. The adapter supplies an async formula
  * roller and applies the multiplier alongside system resistance and immunity rules.
  */
-export async function resolveTrapEffect(trap, { saveTotal, attackHit, roll }) {
+export async function resolveTrapEffect(trap, { saveTotal, attackHit, roll, sharedRolls }) {
   const hasSave = Boolean(trap.save?.ability);
   if ( trap.attack?.enabled && typeof attackHit !== "boolean" ) {
     throw new TypeError("An attack outcome is required.");
@@ -16,7 +16,16 @@ export async function resolveTrapEffect(trap, { saveTotal, attackHit, roll }) {
   const multiplier = saved ? (trap.save.onSuccess === SAVE_SUCCESS.HALF ? 0.5 : 0) : 1;
   const parts = [];
   if ( multiplier > 0 ) {
-    for ( const { formula, type, perUnit } of trap.damage ?? [] ) {
+    for ( const [index, { formula, type, perUnit }] of (trap.damage ?? []).entries() ) {
+      // Pass a Map to roll each plain damage part once and reuse it for every target.
+      // Per-unit damage (darts) is rolled for each target, as each is hit separately.
+      if ( sharedRolls && !perUnit ) {
+        if ( !sharedRolls.has(index) ) sharedRolls.set(index, await roll(formula));
+        const amount = sharedRolls.get(index);
+        if ( !Number.isFinite(amount) ) throw new TypeError("Damage roll must have a finite total.");
+        parts.push({ value: Math.max(0, amount), type });
+        continue;
+      }
       const count = perUnit ? await roll(perUnit) : 1;
       if ( !Number.isSafeInteger(count) || count < 0 || count > 100 ) {
         throw new RangeError("Damage count must be an integer between 0 and 100.");

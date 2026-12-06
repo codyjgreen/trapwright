@@ -159,3 +159,17 @@ test("every bundled preset validates and has a unique ID", () => {
     ids.add(preset.id);
   }
 });
+
+test("shared rolls reuse plain damage but roll per-unit damage for each target", async () => {
+  const { resolveTrapEffect } = await import("../src/core/resolve.mjs");
+  const trap = { save: { ability: "dex", dc: 10, onSuccess: "half" },
+    damage: [{ formula: "2d10", type: "fire" }, { formula: "1d6", type: "poison", perUnit: "1d3" }] };
+  const rolls = [];
+  const roll = async formula => { rolls.push(formula); return formula === "1d3" ? 2 : 5; };
+  const shared = new Map();
+  const first = await resolveTrapEffect(trap, { saveTotal: 1, roll, sharedRolls: shared });
+  const second = await resolveTrapEffect(trap, { saveTotal: 1, roll, sharedRolls: shared });
+  assert.deepEqual(first.parts, [{ value: 5, type: "fire" }, { value: 10, type: "poison" }]);
+  assert.deepEqual(second.parts, first.parts);
+  assert.deepEqual(rolls, ["2d10", "1d3", "1d6", "1d6", "1d3", "1d6", "1d6"]);
+});

@@ -46,7 +46,10 @@ export const dnd5eAdapter = {
     const effect = await actor.toggleStatusEffect(statusId, { active });
     const parsed = active ? parseDuration(duration) : null;
     // toggleStatusEffect returns the new ActiveEffect, or true when the condition was already present.
-    if ( parsed && typeof effect?.update === "function" ) await effect.update({ duration: parsed });
+    // An existing condition gets the trap's duration too, so a second dose restarts the clock.
+    const target = typeof effect?.update === "function" ? effect
+      : effect === true ? actor.effects?.find(candidate => candidate.statuses?.has(statusId)) : null;
+    if ( parsed && target ) await target.update({ duration: parsed });
     return effect;
   }
 };

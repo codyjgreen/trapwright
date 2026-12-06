@@ -9,7 +9,7 @@ import { areaFromBounds } from "../src/generator-ui.mjs";
 import { stepPuzzle } from "../src/puzzle-logic.mjs";
 import { createTouchDeckActions, installTouchDeckActions } from "../src/touch-deck.mjs";
 
-const { createPlateHandler, PUZZLE_TYPE, PuzzlePlateBehaviorType } = await import("../src/puzzle.mjs");
+const { createPlateHandler, PUZZLE_TYPE, PuzzlePlateBehaviorType, relockPuzzles } = await import("../src/puzzle.mjs");
 const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url)));
 const lang = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url)));
 const corePresets = JSON.parse(readFileSync(new URL("../../presets/index.json", import.meta.url)))
@@ -168,4 +168,20 @@ test("curated sounds play locally from the first available key, otherwise the bu
   assert.deepEqual(played, ["psfx.free", { local: true }]);
   assert.equal(playLocalSound("srd.hidden-pit", { exists: () => false, sequence: seq, sounds }), false);
   assert.equal(playLocalSound("srd.spiked-pit", { exists: () => true, sequence: seq, sounds }), false);
+});
+
+test("re-arming a trap relocks its solved puzzle but keeps progress when the trap is only spotted", async () => {
+  const flags = { "puzzles.stars": { progress: 2, solved: true }, "puzzles.moon": { progress: 1, solved: false } };
+  const scene = {
+    getFlag: (_m, key) => flags[key],
+    unsetFlag: async (_m, key) => { delete flags[key]; },
+    regions: { contents: [] }
+  };
+  const trap = { uuid: "Trap", parent: { parent: scene } };
+  const plate = (group, trapUuid) => ({ type: PUZZLE_TYPE, system: { group, trapUuid } });
+  scene.regions.contents.push({ behaviors: { contents: [plate("stars", "Trap"), plate("moon", "Trap"), plate("sun", "Other")] } });
+  assert.deepEqual(await relockPuzzles(trap, "spent"), []);
+  assert.deepEqual(await relockPuzzles(trap, "revealed"), ["stars"]);
+  assert.equal(flags["puzzles.stars"], undefined);
+  assert.deepEqual(flags["puzzles.moon"], { progress: 1, solved: false }, "unsolved progress survives");
 });

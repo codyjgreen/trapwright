@@ -69,18 +69,25 @@ export function createTrapController({
     }
   }
 
-  async function resolveTarget(trap, token) {
+  /** Ask every target for its save at once, so an area trap waits for the slowest player, not the sum. */
+  async function collectSaves(trap, targets) {
+    if ( !trap.save?.ability ) return new Map();
+    const settled = await Promise.allSettled(targets.map(token => token.actor
+      ? requestSave(token.actor, trap.save.ability, trap.save.dc) : undefined));
+    return new Map(targets.map((token, index) => [token.uuid, settled[index]]));
+  }
+
+  async function resolveTarget(trap, token, save, sharedRolls) {
     const actor = token.actor;
     if ( !actor ) return { token, status: "skipped" };
-    const saveTotal = trap.save?.ability
-      ? await requestSave(actor, trap.save.ability, trap.save.dc)
-      : undefined;
+    if ( save?.status === "rejected" ) throw save.reason;
+    const saveTotal = trap.save?.ability ? save?.value : undefined;
     if ( !isActiveGM() || (trap.save?.ability && !Number.isFinite(saveTotal)) ) {
       return { token, status: "cancelled" };
     }
 
     const effect = await resolveTrapEffect(trap, {
-      saveTotal,
+      saveTotal, sharedRolls,
       roll: formula => adapter.rollFormula(formula, actor)
     });
     if ( !isActiveGM() ) return { token, status: "cancelled" };
@@ -125,11 +132,14 @@ export function createTrapController({
         // Answer the mover after reserving the trap. A player save can take much
         // longer than the movement timeout.
         onAccepted?.(stopMovement ? "stop" : "resume");
-        const uniqueTargets = new Map(targets.map(target => [target.uuid, target]));
-        for ( const target of uniqueTargets.values() ) {
+        const uniqueTargets = [...new Map(targets.map(target => [target.uuid, target])).values()];
+        const saves = await collectSaves(fired, uniqueTargets);
+        // One damage roll per firing, shared by every target, as at the table.
+        const sharedRolls = new Map();
+        for ( const target of uniqueTargets ) {
           if ( !isActiveGM() ) break;
           try {
-            results.push(await resolveTarget(fired, target));
+            results.push(await resolveTarget(fired, target, saves.get(target.uuid), sharedRolls));
           } catch ( error ) {
             results.push({ token: target, status: "error" });
             onError(error);

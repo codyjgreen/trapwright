@@ -51,3 +51,23 @@ export function createPlateHandler({ isActiveGM, api, notify }) {
     return next.outcome;
   };
 }
+
+/**
+ * When the GM re-arms or resets a trap whose puzzle was solved, lock the puzzle again.
+ * Only solved puzzles are cleared, so a trap being spotted mid-puzzle keeps the progress.
+ */
+export async function relockPuzzles(behavior, state) {
+  if ( state !== "hidden" && state !== "revealed" ) return [];
+  const scene = behavior.parent?.parent;
+  if ( !scene ) return [];
+  const groups = new Set(scene.regions.contents.flatMap(region => region.behaviors.contents)
+    .filter(plate => plate.type === PUZZLE_TYPE && plate.system.trapUuid === behavior.uuid)
+    .map(plate => plate.system.group));
+  const cleared = [];
+  for ( const group of groups ) {
+    if ( !scene.getFlag(MODULE_ID, `puzzles.${group}`)?.solved ) continue;
+    await scene.unsetFlag(MODULE_ID, `puzzles.${group}`);
+    cleared.push(group);
+  }
+  return cleared;
+}

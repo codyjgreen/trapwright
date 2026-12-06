@@ -150,3 +150,35 @@ test("active GM controls reveal, hide, disarm, and reset safely", async () => {
   assert.equal(trap.lastFiredTurn, "");
   assert.equal(await controller.manage(behavior, "trigger"), false);
 });
+
+test("area traps ask every target for its save at once and share one damage roll", async () => {
+  const asked = [];
+  const answers = [];
+  const rolls = [];
+  const s = scenario({
+    requestSave: actor => new Promise(resolve => { asked.push(actor); answers.push(resolve); }),
+    roll: async formula => { rolls.push(formula); return 8; }
+  });
+  s.trap.effectArea = { mode: "trigger" };
+  const a = { uuid: "Scene.a.Token.a", actor: { name: "A" } };
+  const b = { uuid: "Scene.a.Token.b", actor: { name: "B" } };
+  const run = s.controller.trigger({ ...s.request, token: a, areaTargets: [a, b, a] });
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.deepEqual(asked, [a.actor, b.actor], "both saves are requested before either answers; duplicates are dropped");
+  answers[1](20);   // B saves (half damage)
+  answers[0](3);    // A fails
+  const { results } = await run;
+  assert.deepEqual(results.map(r => [r.token.uuid, r.saveTotal, r.effect.multiplier]), [[a.uuid, 3, 1], [b.uuid, 20, 0.5]]);
+  assert.deepEqual(rolls, ["1d6"], "one damage roll for the whole firing");
+  assert.deepEqual(results.map(r => r.effect.parts[0].value), [8, 8]);
+});
+
+test("a failed save request only cancels that target", async () => {
+  const s = scenario({ requestSave: async actor => { if ( actor.name === "B" ) throw new Error("socket"); return 3; } });
+  s.trap.effectArea = { mode: "trigger" };
+  const a = { uuid: "Scene.a.Token.a", actor: { name: "A" } };
+  const b = { uuid: "Scene.a.Token.b", actor: { name: "B" } };
+  const { results } = await s.controller.trigger({ ...s.request, token: a, areaTargets: [a, b] });
+  assert.deepEqual(results.map(r => r.status), ["resolved", "error"]);
+  assert.equal(s.errors.length, 1);
+});

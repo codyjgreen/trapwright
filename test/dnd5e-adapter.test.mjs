@@ -54,3 +54,13 @@ test("dnd5e receives damage types and the multiplier, and handles condition upda
   await dnd5eAdapter.applyCondition(actor, "prone");
   assert.deepEqual(calls, [[parts, { multiplier: 0.5 }], ["prone", { active: true }]]);
 });
+
+test("a condition the actor already has gets the trap's duration again", async () => {
+  const updates = [];
+  const existing = { statuses: new Set(["poisoned"]), update: async data => updates.push(data) };
+  const actor = { toggleStatusEffect: async () => true, effects: [existing] };
+  await dnd5eAdapter.applyCondition(actor, "poisoned", true, "1 hour");
+  assert.deepEqual(updates, [{ duration: { value: 1, units: "hours" } }]);
+  await dnd5eAdapter.applyCondition(actor, "poisoned", true, "");
+  assert.equal(updates.length, 1, "no duration, no change");
+});

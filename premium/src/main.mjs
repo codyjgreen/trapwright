@@ -8,7 +8,7 @@ import { createChestHandler } from "./chests.mjs";
 import { handleOpenRequest, openChestDialog, placeChest, renderChestButton } from "./chests-ui.mjs";
 import { openConstellation } from "./constellation-ui.mjs";
 import { openGenerator } from "./generator-ui.mjs";
-import { createPlateHandler, MODULE_ID, PUZZLE_TYPE, PuzzlePlateBehaviorType, setPlateHandler } from "./puzzle.mjs";
+import { createPlateHandler, MODULE_ID, PUZZLE_TYPE, PuzzlePlateBehaviorType, relockPuzzles, setPlateHandler } from "./puzzle.mjs";
 import { createTouchDeckActions, installTouchDeckActions } from "./touch-deck.mjs";
 
 const TRAP_TYPE = "trapwright.trap";
@@ -66,6 +66,9 @@ Hooks.once("trapwright.ready", api => {
   }));
 
   installChains(api);
+  Hooks.on("trapwright.stateChanged", (behavior, state) => {
+    if ( isActiveGM() ) relockPuzzles(behavior, state).catch(error => console.error("Trapwright Premium puzzle", error));
+  });
 
   const openChest = createChestHandler({
     isActiveGM, api, moduleId: MODULE_ID, resolve: uuid => fromUuid(uuid),

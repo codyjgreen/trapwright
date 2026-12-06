@@ -1,6 +1,11 @@
 # Changelog
 
 ## 0.1.0 — Unreleased
+- Area traps ask every player for their saving throw at the same time instead of one after another, so a trap that
+  catches four characters waits for the slowest player rather than all four in turn.
+- Area traps roll damage once per firing and every target uses that roll, as at the table. Per-dart damage is still
+  rolled for each target.
+- A trap that applies a condition the creature already has (such as Poisoned) now restarts that condition's duration.
 - New `trapwright.feedback` hook so add-ons can replace the built-in sound.
 - Players now see the trap flash when a trap hidden from them goes off and is revealed.
 - Nine starter presets: seven SRD 5.2.1 traps (Collapsing Roof, Falling Net, Fire-Casting Statue, Hidden Pit,

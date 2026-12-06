@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- Re-arming or resetting a trap whose puzzle was solved locks the puzzle again. Progress is kept if the trap is only spotted.
 - PSFX (Peri's Sound Effects) sounds for 16 traps, played on each player's client in place of the built-in sound.
 - JB2A Patreon picks checked against the real library: animated spike trap, thrown darts, sandstone rocks, curse and green fog. JB2A Free is used when Patreon is not installed.
 - Screen shake plays on each client separately and respects each player's reduced-motion setting and the Trapwright sound-and-flash setting.
