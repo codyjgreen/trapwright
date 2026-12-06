@@ -1,5 +1,5 @@
 import { DETECT_ACTIONS } from "../config.mjs";
-import { DISARM_ACTION, nearbyDisarmTargets } from "../controller/trap-actions.mjs";
+import { DISARM_ACTION, INTERACT_ACTION, nearbyDisarmTargets } from "../controller/trap-actions.mjs";
 
 const PREFIX = "TRAPWRIGHT.Actions";
 
@@ -39,6 +39,7 @@ export function renderTrapActions(app, html, send) {
 
   addButton(DETECT_ACTIONS.SEARCH, "fa-solid fa-magnifying-glass", () => send(token, DETECT_ACTIONS.SEARCH));
   addButton(DETECT_ACTIONS.STUDY, "fa-solid fa-book-open", () => send(token, DETECT_ACTIONS.STUDY));
+  addButton(INTERACT_ACTION, "fa-solid fa-hand", () => send(token, INTERACT_ACTION));
 
   if ( nearbyDisarmTargets(token, game.user).length ) {
     addButton(DISARM_ACTION, "fa-solid fa-screwdriver-wrench", async () => {

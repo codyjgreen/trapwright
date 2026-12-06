@@ -80,6 +80,24 @@ test("the plate handler disarms the linked trap when solved and fires it on a wr
   assert.equal(await createPlateHandler({ isActiveGM: () => false, api: {} })(plates[0], token), undefined);
 });
 
+test("plates stepped in the same instant are applied one after another", async () => {
+  const flags = {};
+  const scene = {
+    uuid: "Scene.s",
+    regions: { contents: [] },
+    getFlag: (_scope, key) => flags[key],
+    // Slow writes widen the window where two handlers could read the same old progress.
+    setFlag: async (_scope, key, value) => { await new Promise(resolve => setTimeout(resolve, 5)); flags[key] = value; }
+  };
+  const plate = order => ({ type: PUZZLE_TYPE, disabled: false, parent: { parent: scene }, system: { group: "g", order, trapUuid: "" } });
+  const plates = [plate(1), plate(2)];
+  scene.regions.contents = plates.map(p => ({ behaviors: { contents: [p] } }));
+  const handle = createPlateHandler({ isActiveGM: () => true, api: {} });
+  const outcomes = await Promise.all([handle(plates[0], { actor: {} }), handle(plates[1], { actor: {} })]);
+  assert.deepEqual(outcomes, ["advanced", "solved"]);
+  assert.deepEqual(flags["puzzles.g"], { progress: 2, solved: true });
+});
+
 test("the generator picks level-appropriate, varied, non-overlapping traps reproducibly", () => {
   assert.ok(candidates(corePresets, { level: 3, severity: "deadly" }).every(({ preset }) =>
     preset.severity.deadly), "severity filter");

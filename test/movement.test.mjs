@@ -58,3 +58,10 @@ test("a region change or an absent GM never pauses the token", async () => {
   await handleTrapEntry({ token, movement: {}, request, onMissed: value => calls.push(value) });
   assert.deepEqual(calls, ["noGM"]);
 });
+
+test("a move that cannot be paused still asks the GM, so the trap fires", async () => {
+  const calls = [];
+  const token = { pauseMovement: () => undefined, stopMovement: () => assert.fail("stopped") };
+  await handleTrapEntry({ token, movement: {}, activeGM: { id: "gm" }, request: async () => { calls.push("request"); return "resume"; } });
+  assert.deepEqual(calls, ["request"]);
+});

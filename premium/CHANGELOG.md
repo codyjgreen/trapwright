@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- Puzzle plates and constellation tiles stepped on at the same moment are handled one after the other, so two
+  players reaching their plates together no longer read the same progress and reset the puzzle.
+- Sliding Sarcophagus Lid and Cursed Gold are now "interact" traps: players set them off with the new Interact button.
 - Re-arming or resetting a trap whose puzzle was solved locks the puzzle again. Progress is kept if the trap is only spotted.
 - PSFX (Peri's Sound Effects) sounds for 16 traps, played on each player's client in place of the built-in sound.
 - JB2A Patreon picks checked against the real library: animated spike trap, thrown darts, sandstone rocks, curse and green fog. JB2A Free is used when Patreon is not installed.

@@ -22,9 +22,21 @@ export const dnd5eAdapter = {
     return rolls?.[0]?.total;
   },
 
-  async rollFormula(formula, actor) {
-    const roll = await new Roll(formula, actor.getRollData()).evaluate();
+  async rollFormula(formula, actor, { critical = false } = {}) {
+    let roll = new Roll(formula, actor.getRollData());
+    // Critical hits double the dice, not the flat bonus.
+    if ( critical ) roll = roll.alter(2, 0, { multiplyNumeric: false });
+    await roll.evaluate();
     return roll.total;
+  },
+
+  /** A trap's attack roll against the target's Armour Class. Natural 20 always hits (critical), natural 1 always misses. */
+  async rollAttack(actor, bonus = 0) {
+    const roll = await new Roll("1d20 + @bonus", { bonus: Number(bonus) || 0 }).evaluate();
+    const natural = roll.dice[0]?.total ?? roll.total - bonus;
+    const ac = actor.system.attributes?.ac?.value;
+    const hit = natural === 20 || (natural !== 1 && Number.isFinite(ac) && roll.total >= ac);
+    return { total: roll.total, natural, ac, hit, critical: natural === 20 };
   },
 
   async applyDamage(actor, parts, { multiplier = 1 } = {}) {

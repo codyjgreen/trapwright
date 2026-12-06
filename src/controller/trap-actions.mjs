@@ -1,7 +1,8 @@
-import { DETECT_ACTIONS, DISARM_KINDS, TRAP_STATES, TRAP_TYPE } from "../config.mjs";
+import { DETECT_ACTIONS, DISARM_KINDS, TRAP_STATES, TRAP_TYPE, TRIGGER_KINDS } from "../config.mjs";
 import { distanceToTrap } from "./detection.mjs";
 
 export const DISARM_ACTION = "disarm";
+export const INTERACT_ACTION = "interact";
 
 function* nearbyTraps(token) {
   for ( const region of token.parent.regions ) {
@@ -26,7 +27,27 @@ export function nearbyDisarmTargets(token, user) {
     && knowsTrap(behavior, user));
 }
 
-export function createTrapActions({ isActiveGM, adapter, controller, confirmItem, onOutcome }) {
+/**
+ * Armed "interact" traps within reach (touching or one grid space away), closest first.
+ * The button is always offered, so its presence never gives away a hidden trap.
+ */
+export function nearbyInteractTraps(token) {
+  const reach = token.parent.grid.distance;
+  const found = [];
+  for ( const region of token.parent.regions ) {
+    if ( region.hidden ) continue;
+    for ( const behavior of region.behaviors ) {
+      const trap = behavior.system;
+      if ( behavior.type !== TRAP_TYPE || behavior.disabled || trap.trigger?.kind !== TRIGGER_KINDS.INTERACT
+        || (trap.state !== TRAP_STATES.HIDDEN && trap.state !== TRAP_STATES.REVEALED) ) continue;
+      const distance = distanceToTrap(token, region, reach);
+      if ( distance <= reach ) found.push({ behavior, distance });
+    }
+  }
+  return found.sort((a, b) => a.distance - b.distance).map(entry => entry.behavior);
+}
+
+export function createTrapActions({ isActiveGM, adapter, controller, confirmItem, onOutcome, onResult }) {
   const busy = new Set();
 
   async function search(token, user, action) {
@@ -39,10 +60,15 @@ export function createTrapActions({ isActiveGM, adapter, controller, confirmItem
       bySkill.get(detect.skill).push(behavior);
     }
     let found = false;
+    const totals = [];
+    // With no unknown trap in range, still roll the usual check so the reply gives nothing away.
+    if ( !bySkill.size ) bySkill.set(action === DETECT_ACTIONS.STUDY ? "inv" : "prc", []);
     for ( const [skill, traps] of bySkill ) {
-      // Omit the roll message so a check does not give away a trap's DC or location.
+      // Omit the public roll message so a check does not give away a trap's DC or location;
+      // the player sees their own total in the private reply.
       const total = await adapter.rollCheck(token.actor, { skill }, undefined, { createMessage: false });
       if ( !Number.isFinite(total) || !isActiveGM() ) continue;
+      totals.push({ skill, total });
       for ( const behavior of traps ) {
         const range = behavior.system.detect.range;
         if ( behavior.region.hidden || distanceToTrap(token, behavior.region, range) > range ) continue;
@@ -52,7 +78,7 @@ export function createTrapActions({ isActiveGM, adapter, controller, confirmItem
         found ||= Boolean(noticed);
       }
     }
-    if ( isActiveGM() ) await onOutcome({ token, user, action, status: found ? "found" : "nothing" });
+    if ( isActiveGM() ) await onOutcome({ token, user, action, status: found ? "found" : "nothing", totals });
   }
 
   async function disarm(token, user, behaviorUuid) {
@@ -75,20 +101,35 @@ export function createTrapActions({ isActiveGM, adapter, controller, confirmItem
     const behavior = currentTarget();
     if ( !behavior ) return;
     const outcome = await controller.trigger({ behavior, token, event });
+    // A botched disarm that sets the trap off is a real firing: result card, effects and hooks.
+    if ( outcome.accepted && !outcome.disarmed ) await onResult?.(behavior, outcome.results);
     await onOutcome({
       behavior, token, user, action: DISARM_ACTION, total: event.total,
-      status: outcome.disarmed ? "disarmed" : outcome.accepted ? "triggered" : "failed",
-      results: outcome.results
+      totals: Number.isFinite(event.total) ? [{ skill: tool ? "tool" : skill || "dex", total: event.total }] : [],
+      status: outcome.disarmed ? "disarmed" : outcome.accepted ? "triggered" : "failed"
     });
+  }
+
+  async function interact(token, user) {
+    for ( const behavior of nearbyInteractTraps(token) ) {
+      if ( !isActiveGM() ) return;
+      const outcome = await controller.trigger({ behavior, token, event: { type: "trigger", kind: TRIGGER_KINDS.INTERACT } });
+      if ( outcome.accepted ) {
+        await onResult?.(behavior, outcome.results);
+        return;
+      }
+    }
+    if ( isActiveGM() ) await onOutcome({ token, user, action: INTERACT_ACTION, status: "nothingHappens" });
   }
 
   return async function execute({ token, user, action, behaviorUuid }) {
     if ( !isActiveGM() || !token?.actor || !token.parent || !user?.active || token.hidden && !user.isGM
       || !token.actor.testUserPermission(user, "OWNER") || busy.has(token.uuid) ) return;
-    if ( action !== DISARM_ACTION && !Object.values(DETECT_ACTIONS).includes(action) ) return;
+    if ( action !== DISARM_ACTION && action !== INTERACT_ACTION && !Object.values(DETECT_ACTIONS).includes(action) ) return;
     busy.add(token.uuid);
     try {
       if ( action === DISARM_ACTION ) await disarm(token, user, behaviorUuid);
+      else if ( action === INTERACT_ACTION ) await interact(token, user);
       else await search(token, user, action);
     } finally {
       busy.delete(token.uuid);

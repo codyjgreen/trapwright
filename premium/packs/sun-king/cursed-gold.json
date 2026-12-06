@@ -9,7 +9,7 @@
     ]
   },
   "trigger": {
-    "kind": "manual",
+    "kind": "interact",
     "who": "first",
     "firstPerTurn": false
   },
@@ -110,7 +110,7 @@
     "w": 1,
     "h": 1
   },
-  "text": "Gold stamped with the Sun King's face burns cold in a thief's hand. Set it off from the trap list when someone takes coins, then reset it there for the next thief.",
+  "text": "Gold stamped with the Sun King's face burns cold in a thief's hand. Players set it off with the Interact button on their token when they take coins. Reset it from the trap list for the next thief.",
   "icon": "fa-solid fa-coins",
   "sound": "sounds/notify.wav"
 }

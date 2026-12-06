@@ -315,5 +315,15 @@
   "TRAPWRIGHT.Credits.SRD": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
   "TRAPWRIGHT.Credits.Media": "Sounds are Foundry VTT's own interface sounds. Icons are Font Awesome icons bundled with Foundry VTT. Optional animations come from modules the GM installs separately.",
   "TRAPWRIGHT.Settings.Feedback.Name": "Trap sound and flash",
-  "TRAPWRIGHT.Settings.Feedback.Hint": "Play a short sound and flash the trap area when a trap goes off. The flash is skipped when your system asks for reduced motion."
+  "TRAPWRIGHT.Settings.Feedback.Hint": "Play a short sound and flash the trap area when a trap goes off. The flash is skipped when your system asks for reduced motion.",
+  "TRAPWRIGHT.Settings.TeleportTriggers.Name": "Teleporting sets off traps",
+  "TRAPWRIGHT.Settings.TeleportTriggers.Hint": "When off, a token that teleports (Foundry's Displace or Blink movement, or a teleport Region) onto a trap does not set it off. Walking, flying and instant moves always do.",
+  "TRAPWRIGHT.Actions.interact": "Interact with something next to you (open, pull, take)",
+  "TRAPWRIGHT.Actions.Result.nothingHappens": "Nothing happens.",
+  "TRAPWRIGHT.Actions.YouRolled": "(You rolled {rolls}.)",
+  "TRAPWRIGHT.Actions.ToolCheck": "Tool check",
+  "TRAPWRIGHT.Chat.Attack": "Attack {total} vs AC {ac}: {outcome}",
+  "TRAPWRIGHT.Chat.AttackHit": "hit",
+  "TRAPWRIGHT.Chat.AttackMiss": "miss",
+  "TRAPWRIGHT.Chat.AttackCritical": "critical hit"
 }

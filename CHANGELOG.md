@@ -1,6 +1,15 @@
 # Changelog
 
 ## 0.1.0 — Unreleased
+- New **Interact** button on the Token HUD. A player standing next to an "interact" trap (a sarcophagus lid, a cursed
+  idol) sets it off; with nothing there the reply is just "Nothing happens."
+- Search, Study and Disarm replies now show the player their own roll ("You rolled Perception 14."). Search always
+  rolls, even with no trap in range, so the reply never gives a trap away.
+- Attack-roll traps: the trap rolls 1d20 + its attack bonus against each target's AC. A hit can still allow a save;
+  a miss skips the save and the damage; a natural 20 doubles the damage dice. The chat card shows "Attack 17 vs AC 15: hit".
+- New world setting **Teleporting sets off traps** (off by default). Teleports that cannot be paused still tell
+  the GM, so a trap set to fire on teleports is never missed.
+- A disarm attempt that sets the trap off now posts the full trap result instead of a short notice.
 - Area traps ask every player for their saving throw at the same time instead of one after another, so a trap that
   catches four characters waits for the slowest player rather than all four in turn.
 - Area traps roll damage once per firing and every target uses that roll, as at the table. Per-dart damage is still

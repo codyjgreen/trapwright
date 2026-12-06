@@ -1,7 +1,16 @@
 import { canTrigger, rearmForTurn } from "../core/state-machine.mjs";
 import { handleTrapEntry } from "./movement.mjs";
 
-export function createRegionEventHandler({ relay, controller, activeGM, isActiveGM, combatFor, stopsMovement, onMissed, onResult }) {
+/** Whether this move ended in a teleport-style action (Foundry's "displace", "blink" and similar). */
+export function isTeleport(movement, actions = globalThis.CONFIG?.Token?.movement?.actions ?? {}) {
+  const action = movement?.passed?.waypoints?.at(-1)?.action;
+  return Boolean(action && actions[action]?.teleport);
+}
+
+export function createRegionEventHandler({
+  relay, controller, activeGM, isActiveGM, combatFor, stopsMovement, onMissed, onResult,
+  teleportTriggers = () => false, movementActions
+}) {
   const lastTurns = new WeakMap();
 
   function turnFor(token) {
@@ -35,6 +44,10 @@ export function createRegionEventHandler({ relay, controller, activeGM, isActive
       return trigger(behavior, token, "turnStart", turnFor(token));
     }
     if ( event.name !== "tokenEnter" || !movement?.id ) return;
+    if ( isTeleport(movement, movementActions) && !teleportTriggers() ) {
+      onMissed?.("teleport", behavior, token);
+      return;
+    }
     const turnKey = turnFor(token);
     const trap = rearmForTurn(behavior.system, turnKey);
     if ( !canTrigger(trap, { kind: "enter", turnKey }) ) return;

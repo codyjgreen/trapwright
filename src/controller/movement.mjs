@@ -10,7 +10,15 @@ export async function handleTrapEntry({ token, movement, activeGM, request, onMi
   }
 
   const resume = token.pauseMovement();
-  if ( !resume ) return;
+  if ( !resume ) {
+    // Instant moves such as teleports cannot be paused. Still ask the GM so the trap fires.
+    try {
+      await request(activeGM);
+    } catch {
+      onMissed?.("error");
+    }
+    return;
+  }
 
   let timer;
   let decision;

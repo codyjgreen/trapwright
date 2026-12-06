@@ -9,7 +9,7 @@
     ]
   },
   "trigger": {
-    "kind": "manual",
+    "kind": "interact",
     "who": "first",
     "firstPerTurn": false
   },
@@ -113,7 +113,7 @@
     "w": 1,
     "h": 2
   },
-  "text": "The heavy lid slides off its counterweight and slams down on whoever is prying at it. Set it off from the trap list when someone opens the sarcophagus.",
+  "text": "The heavy lid slides off its counterweight and slams down on whoever is prying at it. Players set it off with the Interact button on their token when standing next to the sarcophagus.",
   "icon": "fa-solid fa-box-archive",
   "sound": "sounds/drums.wav"
 }

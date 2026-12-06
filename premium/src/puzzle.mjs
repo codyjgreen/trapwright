@@ -32,19 +32,35 @@ export class PuzzlePlateBehaviorType extends foundry.data.regionBehaviors.Region
 
 /** Puzzle progress per scene and group, kept in a scene flag so it survives reloads and GM handoff. */
 export function createPlateHandler({ isActiveGM, api, notify }) {
+  // Two tokens can land on plates in the same instant. Each group's progress is read and
+  // written one step at a time so the second step sees the first. Side effects (disarm,
+  // firing the trap) run after the step so a slow save does not hold up the next plate.
+  const queues = new Map();
+  function serialize(key, task) {
+    const run = (queues.get(key) ?? Promise.resolve()).then(task, task);
+    const tail = run.catch(() => {});
+    queues.set(key, tail);
+    tail.then(() => { if ( queues.get(key) === tail ) queues.delete(key); });
+    return run;
+  }
+
   return async function handle(behavior, token) {
     if ( !isActiveGM() || behavior.disabled || !token?.actor ) return;
     const scene = behavior.parent?.parent;
     const { group, order, trapUuid } = behavior.system;
-    const plates = scene.regions.contents.flatMap(region => region.behaviors.contents)
-      .filter(candidate => candidate.type === PUZZLE_TYPE && !candidate.disabled && candidate.system.group === group);
-    const total = Math.max(...plates.map(plate => plate.system.order));
-    const linked = trapUuid || plates.find(plate => plate.system.trapUuid)?.system.trapUuid;
     const key = `puzzles.${group}`;
-    const current = scene.getFlag(MODULE_ID, key) ?? {};
-    const next = stepPuzzle(current, { order, total });
+    const step = await serialize(`${scene.uuid ?? scene.id}:${group}`, async () => {
+      const plates = scene.regions.contents.flatMap(region => region.behaviors.contents)
+        .filter(candidate => candidate.type === PUZZLE_TYPE && !candidate.disabled && candidate.system.group === group);
+      const total = Math.max(...plates.map(plate => plate.system.order));
+      const linked = trapUuid || plates.find(plate => plate.system.trapUuid)?.system.trapUuid;
+      const current = scene.getFlag(MODULE_ID, key) ?? {};
+      const next = stepPuzzle(current, { order, total });
+      if ( next.outcome !== "ignored" ) await scene.setFlag(MODULE_ID, key, { progress: next.progress, solved: next.solved });
+      return { next, linked };
+    });
+    const { next, linked } = step;
     if ( next.outcome === "ignored" ) return next.outcome;
-    await scene.setFlag(MODULE_ID, key, { progress: next.progress, solved: next.solved });
     if ( next.outcome === "solved" && linked ) await api.setState(linked, "disarm");
     if ( next.outcome === "wrong" && linked ) await api.trigger(linked, { token });
     await notify?.(next.outcome, { group, token, behavior });

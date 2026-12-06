@@ -182,3 +182,57 @@ test("a failed save request only cancels that target", async () => {
   assert.deepEqual(results.map(r => r.status), ["resolved", "error"]);
   assert.equal(s.errors.length, 1);
 });
+
+test("attack traps roll to hit first; a miss skips the save and damage, a critical doubles dice", async () => {
+  const asked = [];
+  const rollOptions = [];
+  const s = scenario({
+    requestSave: async actor => { asked.push(actor.name); return 3; },
+    roll: async (_formula, _actor, options) => { rollOptions.push(options); return 5; }
+  });
+  s.trap.effectArea = { mode: "trigger" };
+  s.trap.attack = { enabled: true, bonus: 4 };
+  const outcomes = { A: { total: 25, natural: 20, ac: 14, hit: true, critical: true }, B: { total: 6, natural: 2, ac: 14, hit: false, critical: false } };
+  const bonuses = [];
+  s.controller = createTrapController({
+    isActiveGM: () => true,
+    adapter: {
+      rollFormula: async (...args) => { rollOptions.push(args[2]); return 5; },
+      async rollAttack(actor, bonus) { bonuses.push(bonus); if ( actor.name === "C" ) throw new Error("bad roll"); return outcomes[actor.name]; },
+      async applyDamage(...args) { s.applied.push(args); },
+      async applyCondition(...args) { s.applied.push(args); }
+    },
+    requestSave: async actor => { asked.push(actor.name); return 3; },
+    onError: error => s.errors.push(error)
+  });
+  const a = { uuid: "Scene.a.Token.a", actor: { name: "A" } };
+  const b = { uuid: "Scene.a.Token.b", actor: { name: "B" } };
+  const c = { uuid: "Scene.a.Token.c", actor: { name: "C" } };
+  const { results } = await s.controller.trigger({ ...s.request, token: a, areaTargets: [a, b, c] });
+  assert.deepEqual(bonuses, [4, 4, 4]);
+  assert.deepEqual(asked, ["A"], "only the hit target saves");
+  assert.deepEqual(results.map(r => r.status), ["resolved", "resolved", "error"]);
+  assert.equal(results[0].attack.critical, true);
+  assert.deepEqual(rollOptions, [{ critical: true }]);
+  assert.equal(results[1].attack.hit, false);
+  assert.deepEqual(results[1].effect, { parts: [], multiplier: 0, conditions: [] });
+  assert.equal(s.applied.filter(([actor]) => actor.name === "B").length, 0);
+  assert.equal(s.errors.length, 1);
+  assert.equal(s.trap.state, "spent", "the trap still finishes resolving");
+});
+
+test("a first-creature trap fires once when a group enters together", async () => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const s = scenario({ requestSave: () => gate });
+  s.trap.trigger = { kind: "enter", who: "first", firstPerTurn: true };
+  s.trap.reset = { kind: "nextTurn", maxFires: 0 };
+  const tokens = ["a", "b", "c"].map(id => ({ uuid: `Scene.a.Token.${id}`, actor: { name: id } }));
+  const runs = tokens.map(token => s.controller.trigger({ ...s.request, token, event: { ...s.request.event, turnKey: "1.1" } }));
+  release(10);
+  const outcomes = await Promise.all(runs);
+  assert.deepEqual(outcomes.map(o => o.accepted), [true, false, false]);
+  // Once resolved, the others still cannot set it off again this turn.
+  const later = await s.controller.trigger({ ...s.request, token: tokens[1], event: { ...s.request.event, turnKey: "1.1" } });
+  assert.equal(later.accepted, false);
+});

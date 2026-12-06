@@ -18,9 +18,11 @@ set off, and handles the saving throws, damage and conditions for you.
 - **Hidden until found:** traps are GM-only Regions. Passive Perception spots them as tokens come near; players
   can also use the **Search** and **Study** buttons on their Token HUD. A found trap is revealed only to the
   players who found it.
-- **Set off by movement, doors and turns:** stepping in, opening a door the trap covers, or starting a turn inside.
+- **Set off by movement, doors, turns and touch:** stepping in, opening a door the trap covers, starting a turn
+  inside, or pressing **Interact** on the Token HUD next to a trapped object.
   Area traps hit everyone inside, and cones and other shapes hit only the tokens in their path.
-- **Saves, damage and conditions handled:** the player is asked to roll the save (or the GM rolls, see Settings),
+- **Attacks, saves, damage and conditions handled:** the trap rolls its attack against AC if it has one, the player
+  is asked to roll the save (or the GM rolls, see Settings),
   then damage and conditions such as Poisoned for 1 hour are applied, with a chat card for the GM.
 - **Disarm:** a **Disarm** button appears next to a found trap. It rolls the right skill or tool check, or asks the
   GM to confirm an item such as an iron spike. Some traps go off when the check fails badly.
@@ -40,6 +42,7 @@ constellation floors, trapped chests, chained traps, a trap generator and Touch 
 | Trap saving throws | World | Ask the player | Ask the owning player to roll, or let the GM roll automatically |
 | Seconds to wait for a player's saving throw | World | 60 | After this, the GM's client rolls for them |
 | Stop movement when a trap fires | World | Off | Stop the token at the trap instead of letting it finish its move |
+| Teleporting sets off traps | World | Off | Off: tokens that teleport (Displace or Blink movement, or a teleport Region) skip floor traps, like a *misty step*. On: they set them off like walking |
 | Trap sound and flash | Client | On | Built-in feedback. The flash is skipped when the system asks for reduced motion |
 
 ## API
@@ -63,11 +66,15 @@ after playing your own sound).
 ## Known limits
 
 - D&D 5e only. Other systems are not supported yet.
-- Traps use saving throws. Attack-roll traps are not supported yet.
+- Attack-roll traps roll once per target against Armour Class (natural 20 is a critical hit that doubles the damage
+  dice; natural 1 misses). A target that is missed does not make the trap's saving throw.
+- Player Interact, Search and Study requests are answered with the same kind of reply whether or not a trap is there,
+  so the buttons never give a hidden trap away.
 - The SRD's Rolling Stone is not included; it moves like a creature and is planned for Premium.
 - Animations need Sequencer and JB2A installed in the world. The free JB2A library has no darts, so Poisoned
   Darts uses an arrow.
 - Door traps fire when a player opens a door; doors opened by the GM do not set them off.
+- A "first creature" trap fires once when a group moves onto it together; the other tokens walk through.
 
 ## Development
 

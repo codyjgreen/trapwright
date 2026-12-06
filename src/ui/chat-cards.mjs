@@ -18,8 +18,14 @@ export function createSaveCard(actor, owner, ability, dc) {
 export function postTrapResult(behavior, results) {
   const { escapeHTML } = foundry.utils;
   const name = escapeHTML(behavior.name);
-  const rows = results.map(({ token, status, saveTotal, effect, damageCancelled }) => {
+  const rows = results.map(({ token, status, saveTotal, effect, attack, damageCancelled }) => {
     const details = [game.i18n.localize(`${PREFIX}.Status.${status}`)];
+    if ( attack ) {
+      const outcome = attack.critical ? "Critical" : attack.hit ? "Hit" : "Miss";
+      details.push(game.i18n.format(`${PREFIX}.Attack`, {
+        total: attack.total, ac: attack.ac ?? "?", outcome: game.i18n.localize(`${PREFIX}.Attack${outcome}`)
+      }));
+    }
     if ( Number.isFinite(saveTotal) ) details.push(game.i18n.format(`${PREFIX}.SaveTotal`, { total: saveTotal }));
     if ( effect?.parts.length ) {
       const rolled = effect.parts.map(({ value, type }) => [value, type].filter(Boolean).join(" ")).join(", ");
@@ -44,14 +50,18 @@ export function postTrapNotice(behavior, token, recipients) {
   });
 }
 
-export async function postTrapActionOutcome({ user, token, action, status, behavior, results }) {
-  const text = game.i18n.localize(`TRAPWRIGHT.Actions.Result.${status}`);
+export async function postTrapActionOutcome({ user, token, status, totals = [] }) {
+  let text = game.i18n.localize(`TRAPWRIGHT.Actions.Result.${status}`);
+  // Show the player their own roll, but never the trap's DC.
+  const label = skill => skill === "tool" ? game.i18n.localize("TRAPWRIGHT.Actions.ToolCheck")
+    : CONFIG.DND5E?.skills?.[skill]?.label ?? CONFIG.DND5E?.abilities?.[skill]?.label ?? skill;
+  const rolls = totals.map(({ skill, total }) => `${label(skill)} ${total}`);
+  if ( rolls.length ) text = `${text} ${game.i18n.format("TRAPWRIGHT.Actions.YouRolled", { rolls: rolls.join(", ") })}`;
   await ChatMessage.implementation.create({
     content: `<p>${foundry.utils.escapeHTML(text)}</p>`,
     speaker: ChatMessage.implementation.getSpeaker({ token }),
     whisper: [user.id]
   });
-  if ( action === "disarm" && results?.length ) await postTrapResult(behavior, results);
 }
 
 export function confirmItemDisarm({ token, behavior }) {

@@ -4,7 +4,7 @@ import { SAVE_SUCCESS } from "../config.mjs";
  * Calculate one target's damage and conditions. The adapter supplies an async formula
  * roller and applies the multiplier alongside system resistance and immunity rules.
  */
-export async function resolveTrapEffect(trap, { saveTotal, attackHit, roll, sharedRolls }) {
+export async function resolveTrapEffect(trap, { saveTotal, attackHit, critical = false, roll, sharedRolls }) {
   const hasSave = Boolean(trap.save?.ability);
   if ( trap.attack?.enabled && typeof attackHit !== "boolean" ) {
     throw new TypeError("An attack outcome is required.");
@@ -19,9 +19,12 @@ export async function resolveTrapEffect(trap, { saveTotal, attackHit, roll, shar
     for ( const [index, { formula, type, perUnit }] of (trap.damage ?? []).entries() ) {
       // Pass a Map to roll each plain damage part once and reuse it for every target.
       // Per-unit damage (darts) is rolled for each target, as each is hit separately.
+      // A critical hit doubles the damage dice.
+      const options = { critical: Boolean(trap.attack?.enabled && critical) };
       if ( sharedRolls && !perUnit ) {
-        if ( !sharedRolls.has(index) ) sharedRolls.set(index, await roll(formula));
-        const amount = sharedRolls.get(index);
+        const key = `${index}:${options.critical}`;
+        if ( !sharedRolls.has(key) ) sharedRolls.set(key, await roll(formula, options));
+        const amount = sharedRolls.get(key);
         if ( !Number.isFinite(amount) ) throw new TypeError("Damage roll must have a finite total.");
         parts.push({ value: Math.max(0, amount), type });
         continue;
@@ -32,7 +35,7 @@ export async function resolveTrapEffect(trap, { saveTotal, attackHit, roll, shar
       }
       let value = 0;
       for ( let unit = 0; unit < count; unit++ ) {
-        const amount = await roll(formula);
+        const amount = await roll(formula, options);
         if ( !Number.isFinite(amount) ) throw new TypeError("Damage roll must have a finite total.");
         value += Math.max(0, amount);
       }

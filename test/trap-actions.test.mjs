@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTrapActions, nearbyDisarmTargets } from "../src/controller/trap-actions.mjs";
+import { createTrapActions, nearbyDisarmTargets, nearbyInteractTraps } from "../src/controller/trap-actions.mjs";
 
 const owner = { id: "owner", active: true };
 const other = { id: "other", active: true };
@@ -89,6 +89,7 @@ test("Disarm validates discovery and routes the tool check to the trap lifecycle
   await execute({ token, user: owner, action: "disarm", behaviorUuid: known.uuid });
   assert.deepEqual(attempts, [{ behavior: known, token, event: { type: "disarm", total: 9 } }]);
   assert.equal(outcomes[0].status, "triggered");
+  assert.deepEqual(outcomes[0].totals, [{ skill: "tool", total: 9 }], "the player sees their own roll");
 });
 
 test("item disarm requires GM confirmation and revalidates proximity after the dialog", async () => {
@@ -104,4 +105,63 @@ test("item disarm requires GM confirmation and revalidates proximity after the d
     onOutcome: () => assert.fail("Out-of-range disarm sent a result")
   });
   await execute({ token, user: owner, action: "disarm", behaviorUuid: known.uuid });
+});
+
+test("a botched disarm that fires the trap goes through the normal result path", async () => {
+  const { add, token } = fixture();
+  const known = add("known", { state: "revealed", revealedTo: [owner.id] });
+  const fired = [];
+  const execute = createTrapActions({
+    isActiveGM: () => true,
+    adapter: { rollCheck: async () => 2 },
+    controller: { trigger: async () => ({ accepted: true, results: ["r"] }) },
+    onOutcome: () => {},
+    onResult: (behavior, results) => fired.push([behavior, results])
+  });
+  await execute({ token, user: owner, action: "disarm", behaviorUuid: known.uuid });
+  assert.deepEqual(fired, [[known, ["r"]]]);
+});
+
+test("Search always rolls and reports the player's total, even with nothing to find", async () => {
+  const { token } = fixture();
+  const outcomes = [];
+  const rolls = [];
+  const execute = createTrapActions({
+    isActiveGM: () => true,
+    adapter: { rollCheck: async (_a, check) => { rolls.push(check); return 12; } },
+    controller: { notice: () => assert.fail("nothing to notice") },
+    onOutcome: outcome => outcomes.push(outcome)
+  });
+  await execute({ token, user: owner, action: "search" });
+  await execute({ token, user: owner, action: "study" });
+  assert.deepEqual(rolls, [{ skill: "prc" }, { skill: "inv" }]);
+  assert.deepEqual(outcomes.map(o => [o.status, o.totals]), [["nothing", [{ skill: "prc", total: 12 }]], ["nothing", [{ skill: "inv", total: 12 }]]]);
+});
+
+test("Interact sets off the closest armed interact trap in reach, otherwise nothing happens", async () => {
+  const { add, token } = fixture();
+  const walk = add("walk", { trigger: { kind: "enter" } });
+  const lid = add("lid", { trigger: { kind: "interact" } });
+  const spent = add("spent", { state: "spent", trigger: { kind: "interact" } });
+  assert.deepEqual(nearbyInteractTraps(token), [lid]);
+  const triggers = [];
+  const fired = [];
+  const outcomes = [];
+  const execute = createTrapActions({
+    isActiveGM: () => true,
+    controller: { trigger: async request => { triggers.push(request); return { accepted: true, results: [] }; } },
+    onOutcome: outcome => outcomes.push(outcome),
+    onResult: behavior => fired.push(behavior)
+  });
+  await execute({ token, user: owner, action: "interact" });
+  assert.deepEqual(triggers.map(t => [t.behavior, t.event]), [[lid, { type: "trigger", kind: "interact" }]]);
+  assert.deepEqual(fired, [lid]);
+  assert.deepEqual(outcomes, []);
+  lid.system.state = "spent";
+  await execute({ token, user: owner, action: "interact" });
+  assert.deepEqual(outcomes.map(o => o.status), ["nothingHappens"]);
+  assert.ok(walk && spent);
+  // Other players' tokens cannot be used.
+  await execute({ token, user: other, action: "interact" });
+  assert.equal(outcomes.length, 1);
 });

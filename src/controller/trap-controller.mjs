@@ -70,16 +70,21 @@ export function createTrapController({
   }
 
   /** Ask every target for its save at once, so an area trap waits for the slowest player, not the sum. */
-  async function collectSaves(trap, targets) {
+  async function collectSaves(trap, targets, attacks) {
     if ( !trap.save?.ability ) return new Map();
-    const settled = await Promise.allSettled(targets.map(token => token.actor
+    // Targets an attack missed are not asked to save.
+    const settled = await Promise.allSettled(targets.map(token => token.actor && attacks.get(token.uuid)?.hit !== false && !attacks.get(token.uuid)?.error
       ? requestSave(token.actor, trap.save.ability, trap.save.dc) : undefined));
     return new Map(targets.map((token, index) => [token.uuid, settled[index]]));
   }
 
-  async function resolveTarget(trap, token, save, sharedRolls) {
+  async function resolveTarget(trap, token, save, sharedRolls, attack) {
     const actor = token.actor;
     if ( !actor ) return { token, status: "skipped" };
+    if ( attack?.error ) throw attack.error;
+    if ( attack && !attack.hit ) {
+      return { token, status: "resolved", attack, effect: { parts: [], multiplier: 0, conditions: [] } };
+    }
     if ( save?.status === "rejected" ) throw save.reason;
     const saveTotal = trap.save?.ability ? save?.value : undefined;
     if ( !isActiveGM() || (trap.save?.ability && !Number.isFinite(saveTotal)) ) {
@@ -87,8 +92,8 @@ export function createTrapController({
     }
 
     const effect = await resolveTrapEffect(trap, {
-      saveTotal, sharedRolls,
-      roll: formula => adapter.rollFormula(formula, actor)
+      saveTotal, sharedRolls, attackHit: attack?.hit, critical: attack?.critical,
+      roll: (formula, options) => adapter.rollFormula(formula, actor, options)
     });
     if ( !isActiveGM() ) return { token, status: "cancelled" };
     const applied = await adapter.applyDamage(actor, effect.parts, { multiplier: effect.multiplier });
@@ -97,7 +102,7 @@ export function createTrapController({
       await adapter.applyCondition(actor, condition.statusId, true, condition.duration);
     }
     return {
-      token, status: "resolved", saveTotal, effect,
+      token, status: "resolved", saveTotal, effect, attack,
       damageCancelled: applied === false
     };
   }
@@ -116,8 +121,6 @@ export function createTrapController({
       }
       if ( fired.state !== TRAP_STATES.TRIGGERED ) return { accepted: false };
 
-      // Attack-based automation is planned alongside preset content.
-      if ( fired.attack?.enabled ) return { accepted: false, unsupported: "attack" };
       const targets = fired.effectArea.mode === EFFECT_AREA_MODES.TRIGGERER
         ? [token] : areaTargets ?? findAreaTargets?.(behavior, token, fired);
       if ( !targets ) return { accepted: false, unsupported: "effectArea" };
@@ -133,13 +136,22 @@ export function createTrapController({
         // longer than the movement timeout.
         onAccepted?.(stopMovement ? "stop" : "resume");
         const uniqueTargets = [...new Map(targets.map(target => [target.uuid, target])).values()];
-        const saves = await collectSaves(fired, uniqueTargets);
+        const attacks = new Map();
+        if ( fired.attack?.enabled ) {
+          for ( const target of uniqueTargets ) {
+            if ( !target.actor ) continue;
+            // A broken attack roll fails only its own target.
+            try { attacks.set(target.uuid, await adapter.rollAttack(target.actor, fired.attack.bonus)); }
+            catch ( error ) { attacks.set(target.uuid, { error }); }
+          }
+        }
+        const saves = await collectSaves(fired, uniqueTargets, attacks);
         // One damage roll per firing, shared by every target, as at the table.
         const sharedRolls = new Map();
         for ( const target of uniqueTargets ) {
           if ( !isActiveGM() ) break;
           try {
-            results.push(await resolveTarget(fired, target, saves.get(target.uuid), sharedRolls));
+            results.push(await resolveTarget(fired, target, saves.get(target.uuid), sharedRolls, attacks.get(target.uuid)));
           } catch ( error ) {
             results.push({ token: target, status: "error" });
             onError(error);

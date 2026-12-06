@@ -173,3 +173,18 @@ test("shared rolls reuse plain damage but roll per-unit damage for each target",
   assert.deepEqual(second.parts, first.parts);
   assert.deepEqual(rolls, ["2d10", "1d3", "1d6", "1d6", "1d3", "1d6", "1d6"]);
 });
+
+test("attack hits pass the critical flag to damage rolls but not to the dart count", async () => {
+  const trap = { ...makeTrap(), save: {}, attack: { enabled: true, bonus: 5 } };
+  const calls = [];
+  const roll = async (formula, options) => { calls.push([formula, options]); return formula === "1d3" ? 2 : 4; };
+  const effect = await resolveTrapEffect(trap, { attackHit: true, critical: true, roll });
+  assert.deepEqual(calls, [["1d3", undefined], ["1d6", { critical: true }], ["1d6", { critical: true }]]);
+  assert.deepEqual(effect.parts, [{ value: 8, type: "piercing" }]);
+  assert.equal(effect.multiplier, 1);
+  // Without an attack, a "critical" flag is ignored.
+  calls.length = 0;
+  await resolveTrapEffect({ ...trap, attack: undefined }, { critical: true, roll });
+  assert.ok(calls.filter(([formula]) => formula === "1d6").every(([, options]) => options.critical === false));
+  await assert.rejects(resolveTrapEffect(trap, { roll }), /attack outcome/);
+});

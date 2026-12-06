@@ -64,3 +64,43 @@ test("a condition the actor already has gets the trap's duration again", async (
   await dnd5eAdapter.applyCondition(actor, "poisoned", true, "");
   assert.equal(updates.length, 1, "no duration, no change");
 });
+
+test("dnd5e trap attacks compare against AC; natural 20 crits and natural 1 misses", async t => {
+  const previous = globalThis.Roll;
+  t.after(() => { globalThis.Roll = previous; });
+  let natural = 10;
+  globalThis.Roll = class {
+    constructor(formula, data) { this.formula = formula; this.data = data; }
+    async evaluate() {
+      this.dice = [{ total: natural }];
+      this.total = natural + this.data.bonus;
+      return this;
+    }
+  };
+  const actor = { system: { attributes: { ac: { value: 15 } } } };
+  natural = 10;
+  assert.deepEqual(await dnd5eAdapter.rollAttack(actor, 5), { total: 15, natural: 10, ac: 15, hit: true, critical: false });
+  natural = 9;
+  assert.equal((await dnd5eAdapter.rollAttack(actor, 5)).hit, false);
+  natural = 20;
+  assert.deepEqual(await dnd5eAdapter.rollAttack(actor, -10), { total: 10, natural: 20, ac: 15, hit: true, critical: true });
+  natural = 1;
+  assert.equal((await dnd5eAdapter.rollAttack(actor, 30)).hit, false);
+  assert.equal((await dnd5eAdapter.rollAttack(actor, "4")).total, 5, "string bonuses are numbers");
+});
+
+test("dnd5e critical damage doubles dice only", async t => {
+  const previous = globalThis.Roll;
+  t.after(() => { globalThis.Roll = previous; });
+  const altered = [];
+  globalThis.Roll = class {
+    constructor(formula) { this.formula = formula; }
+    alter(...args) { altered.push(args); this.formula = `crit(${this.formula})`; return this; }
+    async evaluate() { this.total = this.formula.length; return this; }
+  };
+  const actor = { getRollData: () => ({}) };
+  await dnd5eAdapter.rollFormula("2d6+3", actor);
+  assert.equal(altered.length, 0);
+  await dnd5eAdapter.rollFormula("2d6+3", actor, { critical: true });
+  assert.deepEqual(altered, [[2, 0, { multiplyNumeric: false }]]);
+});

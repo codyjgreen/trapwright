@@ -59,6 +59,15 @@ Hooks.once("init", () => {
     default: false
   });
 
+  game.settings.register(MODULE_ID, "teleportTriggers", {
+    name: "TRAPWRIGHT.Settings.TeleportTriggers.Name",
+    hint: "TRAPWRIGHT.Settings.TeleportTriggers.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+
   game.settings.register(MODULE_ID, "rollMode", {
     name: "TRAPWRIGHT.Settings.RollMode.Name",
     scope: "world",
@@ -161,7 +170,7 @@ Hooks.once("ready", () => {
   installTrapMarkers();
   const executeTrapAction = createTrapActions({
     isActiveGM, adapter: dnd5eAdapter, controller,
-    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome
+    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome, onResult: onTrapResult
   });
   Hooks.on("createChatMessage", (message, _options, userId) => {
     handleTrapActionRequest(message, userId, executeTrapAction)
@@ -205,6 +214,7 @@ Hooks.once("ready", () => {
     relay, controller, activeGM, isActiveGM,
     combatFor: token => game.combat?.scene?.id === token.parent?.id ? game.combat : undefined,
     stopsMovement: () => game.settings.get(MODULE_ID, "stopMovement"),
+    teleportTriggers: () => game.settings.get(MODULE_ID, "teleportTriggers"),
     onResult: onTrapResult,
     onMissed: (reason, behavior, token) => debug("missed trigger", { reason, behavior: behavior.uuid, token: token.uuid })
   }));
