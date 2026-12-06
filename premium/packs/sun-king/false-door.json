@@ -1,0 +1,115 @@
+{
+  "id": "sun-king.false-door",
+  "name": "False Treasure Door",
+  "source": "Tomb of the Sun King",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "interact",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "trigger"
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 13,
+    "onSuccess": "half"
+  },
+  "damage": [
+    {
+      "formula": "2d10",
+      "type": "piercing"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 15,
+    "passive": true,
+    "range": 5
+  },
+  "disarm": {
+    "kind": "check",
+    "tool": "thief",
+    "dc": 15,
+    "failBy": 1,
+    "failTriggers": true,
+    "hint": "Disable the spear springs with thieves' tools. Any failure sets them off."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": true
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 15
+      },
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "piercing"
+        }
+      ],
+      "detect": {
+        "dc": 17
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 17
+      },
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "piercing"
+        }
+      ],
+      "detect": {
+        "dc": 19
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 19
+      },
+      "damage": [
+        {
+          "formula": "18d10",
+          "type": "piercing"
+        }
+      ],
+      "detect": {
+        "dc": 21
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 2,
+    "h": 2
+  },
+  "text": "A gilded door painted with treasure opens onto bare rock, and spears spring from the floor in front of it. Place it over the door.",
+  "icon": "fa-solid fa-door-closed",
+  "sound": "sounds/drums.wav"
+}

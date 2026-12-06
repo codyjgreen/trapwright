@@ -1,0 +1,108 @@
+{
+  "id": "srd.poisoned-needle",
+  "name": "Poisoned Needle",
+  "source": "SRD 5.2.1",
+  "severity": {
+    "nuisance": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "interact",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "triggerer"
+  },
+  "save": {
+    "ability": "con",
+    "dc": 11,
+    "onSuccess": "half"
+  },
+  "damage": [
+    {
+      "formula": "1d10",
+      "type": "poison"
+    }
+  ],
+  "conditions": [
+    {
+      "statusId": "poisoned",
+      "onFail": true,
+      "duration": "1 hour"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 15,
+    "passive": true,
+    "range": 5
+  },
+  "disarm": {
+    "kind": "check",
+    "skill": "slt",
+    "dc": 15,
+    "failBy": 1,
+    "failTriggers": true,
+    "hint": "Disarm the needle with a Dexterity (Sleight of Hand) check. Any failure triggers it."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "damage": [
+        {
+          "formula": "2d10",
+          "type": "poison"
+        }
+      ],
+      "save": {
+        "dc": 13
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "poison"
+        }
+      ],
+      "save": {
+        "dc": 15
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "poison"
+        }
+      ],
+      "save": {
+        "dc": 17
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 1,
+    "h": 1
+  },
+  "text": "A needle hidden in a lock stabs whoever opens it without the proper key. Place the trap over a door: it fires when a player opens that door. A Knock spell avoids it.",
+  "icon": "fa-solid fa-syringe"
+}

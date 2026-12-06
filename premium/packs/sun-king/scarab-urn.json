@@ -1,0 +1,119 @@
+{
+  "id": "sun-king.scarab-urn",
+  "name": "Scarab Swarm Urn",
+  "source": "Tomb of the Sun King",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "first",
+    "alsoOnTurnStart": true,
+    "firstPerTurn": true
+  },
+  "effectArea": {
+    "mode": "shape",
+    "shape": {
+      "type": "circle",
+      "x": 2.5,
+      "y": 2.5,
+      "radius": 10
+    }
+  },
+  "save": {
+    "ability": "con",
+    "dc": 13,
+    "onSuccess": "half"
+  },
+  "damage": [
+    {
+      "formula": "2d10",
+      "type": "piercing"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 14,
+    "passive": true,
+    "range": 5
+  },
+  "disarm": {
+    "kind": "check",
+    "skill": "slt",
+    "dc": 14,
+    "failBy": 5,
+    "failTriggers": true,
+    "hint": "Reseal the urn's wax stopper with a Dexterity (Sleight of Hand) check. Failing by 5 or more cracks it open."
+  },
+  "reset": {
+    "kind": "nextTurn",
+    "maxFires": 3
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 15
+      },
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "piercing"
+        }
+      ],
+      "detect": {
+        "dc": 16
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 17
+      },
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "piercing"
+        }
+      ],
+      "detect": {
+        "dc": 18
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 19
+      },
+      "damage": [
+        {
+          "formula": "18d10",
+          "type": "piercing"
+        }
+      ],
+      "detect": {
+        "dc": 20
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 1,
+    "h": 1
+  },
+  "text": "A painted urn shatters and a swarm of flesh-eating scarabs boils out, biting everything within 10 feet for three rounds.",
+  "icon": "fa-solid fa-bug",
+  "sound": "sounds/dice.wav"
+}

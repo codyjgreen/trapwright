@@ -1,0 +1,112 @@
+{
+  "id": "sun-king.blade-pendulum",
+  "name": "Blade Pendulum Hall",
+  "source": "Tomb of the Sun King",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "each",
+    "alsoOnTurnStart": true,
+    "firstPerTurn": true
+  },
+  "effectArea": {
+    "mode": "trigger"
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 13,
+    "onSuccess": "half"
+  },
+  "damage": [
+    {
+      "formula": "2d10",
+      "type": "slashing"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 13,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "check",
+    "tool": "thief",
+    "dc": 15,
+    "failBy": 5,
+    "failTriggers": true,
+    "hint": "Jam the pendulum gears with thieves' tools. Failing by 5 or more sets the blades swinging."
+  },
+  "reset": {
+    "kind": "nextTurn"
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 15
+      },
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "slashing"
+        }
+      ],
+      "detect": {
+        "dc": 15
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 17
+      },
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "slashing"
+        }
+      ],
+      "detect": {
+        "dc": 17
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 19
+      },
+      "damage": [
+        {
+          "formula": "18d10",
+          "type": "slashing"
+        }
+      ],
+      "detect": {
+        "dc": 19
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 2,
+    "h": 4
+  },
+  "text": "Crescent blades swing from slots in the ceiling across the corridor every round until the mechanism is jammed.",
+  "icon": "fa-solid fa-scissors",
+  "sound": "sounds/drums.wav"
+}

@@ -1,0 +1,73 @@
+{
+  "id": "original.alarm-tripwire",
+  "name": "Alarm Tripwire",
+  "source": "Trapwright",
+  "severity": {
+    "nuisance": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "triggerer"
+  },
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 12,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "auto",
+    "hint": "Once found, the wire can be stepped over or cut."
+  },
+  "reset": {
+    "kind": "manual"
+  },
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": false
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "detect": {
+        "dc": 14
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "detect": {
+        "dc": 16
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "detect": {
+        "dc": 18
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 1,
+    "h": 2
+  },
+  "text": "A thin wire strung with bells. Crossing it causes no harm, but the noise alerts anything nearby. The GM decides who hears it.",
+  "icon": "fa-solid fa-bell",
+  "sound": "sounds/notify.wav"
+}

@@ -1,0 +1,53 @@
+import { stepPuzzle } from "./puzzle-logic.mjs";
+
+export const MODULE_ID = "trapwright-premium";
+export const PUZZLE_TYPE = `${MODULE_ID}.puzzle`;
+
+let onPlate;
+export function setPlateHandler(handler) { onPlate = handler; }
+
+const { NumberField, StringField } = foundry.data.fields;
+
+/** A pressure plate in an ordered puzzle. Plates sharing a group form one puzzle. */
+export class PuzzlePlateBehaviorType extends foundry.data.regionBehaviors.RegionBehaviorType {
+  static LOCALIZATION_PREFIXES = ["TRAPWRIGHT_PREMIUM.Puzzle"];
+
+  static defineSchema() {
+    return {
+      group: new StringField({ required: true, blank: false, initial: "puzzle" }),
+      order: new NumberField({ required: true, integer: true, min: 1, initial: 1 }),
+      trapUuid: new StringField({ required: true, blank: true, initial: "" })
+    };
+  }
+
+  static events = {
+    [CONST.REGION_EVENTS.TOKEN_ENTER]: this.#onEnter
+  };
+
+  static async #onEnter(event) {
+    if ( !event.data?.movement ) return;
+    await onPlate?.(this.behavior, event.data.token);
+  }
+}
+
+/** Puzzle progress per scene and group, kept in a scene flag so it survives reloads and GM handoff. */
+export function createPlateHandler({ isActiveGM, api, notify }) {
+  return async function handle(behavior, token) {
+    if ( !isActiveGM() || behavior.disabled || !token?.actor ) return;
+    const scene = behavior.parent?.parent;
+    const { group, order, trapUuid } = behavior.system;
+    const plates = scene.regions.contents.flatMap(region => region.behaviors.contents)
+      .filter(candidate => candidate.type === PUZZLE_TYPE && !candidate.disabled && candidate.system.group === group);
+    const total = Math.max(...plates.map(plate => plate.system.order));
+    const linked = trapUuid || plates.find(plate => plate.system.trapUuid)?.system.trapUuid;
+    const key = `puzzles.${group}`;
+    const current = scene.getFlag(MODULE_ID, key) ?? {};
+    const next = stepPuzzle(current, { order, total });
+    if ( next.outcome === "ignored" ) return next.outcome;
+    await scene.setFlag(MODULE_ID, key, { progress: next.progress, solved: next.solved });
+    if ( next.outcome === "solved" && linked ) await api.setState(linked, "disarm");
+    if ( next.outcome === "wrong" && linked ) await api.trigger(linked, { token });
+    await notify?.(next.outcome, { group, token, behavior });
+    return next.outcome;
+  };
+}

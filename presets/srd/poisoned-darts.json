@@ -1,0 +1,93 @@
+{
+  "id": "srd.poisoned-darts",
+  "name": "Poisoned Darts",
+  "source": "SRD 5.2.1",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "each",
+    "firstPerTurn": true
+  },
+  "effectArea": {
+    "mode": "trigger"
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 13,
+    "onSuccess": "negate"
+  },
+  "damage": [
+    {
+      "formula": "1d6",
+      "type": "poison",
+      "perUnit": "1d3"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 15,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "item",
+    "hint": "Plug every dart hole with wax, cloth or detritus, or wedge an Iron Spike under the pressure plate."
+  },
+  "reset": {
+    "kind": "nextTurn",
+    "maxFires": 3
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "damage": [
+        {
+          "formula": "2d6",
+          "type": "poison",
+          "perUnit": "1d3"
+        }
+      ]
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "damage": [
+        {
+          "formula": "4d6",
+          "type": "poison",
+          "perUnit": "1d3"
+        }
+      ]
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "damage": [
+        {
+          "formula": "7d6",
+          "type": "poison",
+          "perUnit": "1d3"
+        }
+      ]
+    }
+  ],
+  "defaultSize": {
+    "w": 2,
+    "h": 2
+  },
+  "text": "Poisoned darts shoot from hidden tubes. Each creature in their path is struck by 1d3 darts unless it succeeds on the save. The trap resets at the start of the next turn, up to three activations. Size the trap to cover the darts' path.",
+  "icon": "fa-solid fa-crosshairs"
+}

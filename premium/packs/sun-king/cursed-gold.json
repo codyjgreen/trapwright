@@ -1,0 +1,116 @@
+{
+  "id": "sun-king.cursed-gold",
+  "name": "Cursed Gold",
+  "source": "Tomb of the Sun King",
+  "severity": {
+    "nuisance": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "manual",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "triggerer"
+  },
+  "save": {
+    "ability": "wis",
+    "dc": 10,
+    "onSuccess": "negate"
+  },
+  "damage": [
+    {
+      "formula": "1d10",
+      "type": "necrotic"
+    }
+  ],
+  "detect": {
+    "action": "study",
+    "skill": "arc",
+    "dc": 13,
+    "passive": false,
+    "range": 0
+  },
+  "disarm": {
+    "kind": "check",
+    "skill": "rel",
+    "dc": 15,
+    "hint": "Return the coins to the altar with an Intelligence (Religion) check. Detect Magic reveals Necromancy."
+  },
+  "reset": {
+    "kind": "manual"
+  },
+  "conditions": [
+    {
+      "statusId": "frightened",
+      "onFail": true,
+      "duration": "1 hour"
+    }
+  ],
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 12
+      },
+      "damage": [
+        {
+          "formula": "2d10",
+          "type": "necrotic"
+        }
+      ],
+      "detect": {
+        "dc": 15
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 14
+      },
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "necrotic"
+        }
+      ],
+      "detect": {
+        "dc": 17
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 16
+      },
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "necrotic"
+        }
+      ],
+      "detect": {
+        "dc": 19
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 1,
+    "h": 1
+  },
+  "text": "Gold stamped with the Sun King's face burns cold in a thief's hand. Set it off from the trap list when someone takes coins, then reset it there for the next thief.",
+  "icon": "fa-solid fa-coins",
+  "sound": "sounds/notify.wav"
+}

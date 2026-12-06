@@ -1,0 +1,118 @@
+{
+  "id": "sun-king.sand-flood",
+  "name": "Sand-Flooding Room",
+  "source": "Tomb of the Sun King",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "trigger"
+  },
+  "save": {
+    "ability": "str",
+    "dc": 13,
+    "onSuccess": "half"
+  },
+  "damage": [
+    {
+      "formula": "2d10",
+      "type": "bludgeoning"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 13,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "item",
+    "hint": "Jam the ceiling vents with cloth, shields or iron spikes before anyone crosses the plate."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "conditions": [
+    {
+      "statusId": "restrained",
+      "onFail": true,
+      "duration": "1 minute"
+    }
+  ],
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": true
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 15
+      },
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 15
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 17
+      },
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 17
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 19
+      },
+      "damage": [
+        {
+          "formula": "18d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 19
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 4,
+    "h": 4
+  },
+  "text": "Hidden vents pour tons of sand into the chamber. Everyone inside is buried to the waist and battered by the torrent.",
+  "icon": "fa-solid fa-hourglass-half",
+  "sound": "sounds/drums.wav"
+}

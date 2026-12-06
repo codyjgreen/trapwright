@@ -1,0 +1,102 @@
+# Trapwright
+
+Placeable traps for Foundry VTT. Drop a ready-made trap on the map: it stays hidden, can be spotted, disarmed or
+set off, and handles the saving throws, damage and conditions for you.
+
+- **Foundry VTT:** v14 (tested on 14.370)
+- **Game system:** dnd5e 6.1 or newer (tested on 6.1.1)
+- **License:** MIT, except the `premium/` folder, which is proprietary (see `premium/LICENSE`)
+
+<!-- GIFs: placing a trap from the palette · a player spotting and disarming one · the Fire-Casting Statue cone -->
+
+## What it does
+
+- **Trap palette** (Regions toolbar → plus): nine ready-made traps. Seven come from the SRD 5.2.1 (Collapsing Roof,
+  Falling Net, Fire-Casting Statue, Hidden Pit, Poisoned Darts, Poisoned Needle, Spiked Pit) and two are originals
+  (Alarm Tripwire, Slick Floor). Filter by severity and pack, then click or drag a trap onto the map. Damage and DCs
+  scale with the party level you choose.
+- **Hidden until found:** traps are GM-only Regions. Passive Perception spots them as tokens come near; players
+  can also use the **Search** and **Study** buttons on their Token HUD. A found trap is revealed only to the
+  players who found it.
+- **Set off by movement, doors and turns:** stepping in, opening a door the trap covers, or starting a turn inside.
+  Area traps hit everyone inside, and cones and other shapes hit only the tokens in their path.
+- **Saves, damage and conditions handled:** the player is asked to roll the save (or the GM rolls, see Settings),
+  then damage and conditions such as Poisoned for 1 hour are applied, with a chat card for the GM.
+- **Disarm:** a **Disarm** button appears next to a found trap. It rolls the right skill or tool check, or asks the
+  GM to confirm an item such as an iron spike. Some traps go off when the check fails badly.
+- **Scene traps list** (Regions toolbar → trap): every trap on the scene with its state, plus arm, disarm, reveal,
+  hide, reset, edit and set off.
+- **Trap editor:** change any rule on a placed trap, or restore its preset.
+- **Feedback:** a short sound and flash when a trap goes off. With **Sequencer** and **JB2A** (free or Patreon)
+  enabled, starter traps also play an animation. Without them, traps work the same with the built-in feedback.
+
+**Trapwright Premium** (the `premium/` folder, for now) is a separate add-on that adds monthly trap packs, curated effects, puzzle plates,
+constellation floors, trapped chests, chained traps, a trap generator and Touch Deck buttons.
+
+## Settings
+
+| Setting | Scope | Default | What it does |
+|---|---|---|---|
+| Trap saving throws | World | Ask the player | Ask the owning player to roll, or let the GM roll automatically |
+| Seconds to wait for a player's saving throw | World | 60 | After this, the GM's client rolls for them |
+| Stop movement when a trap fires | World | Off | Stop the token at the trap instead of letting it finish its move |
+| Trap sound and flash | Client | On | Built-in feedback. The flash is skipped when the system asks for reduced motion |
+
+## API
+
+`game.modules.get("trapwright").api`, available after the `trapwright.ready` hook:
+
+| Call | What it does |
+|---|---|
+| `listPresets()` | Every registered preset, with the pack it came from |
+| `registerPresets(packName, presets)` | Add presets (validated) |
+| `placeTrap(scene, presetId, { x, y, w, h, level })` | Place a trap (GM) |
+| `listTraps(scene)` | Trap behaviors on a scene |
+| `trigger(trapOrUuid, { token \| tokenId })` | Set off a trap as if the token did (active GM) |
+| `setState(trapOrUuid, "arm" \| "disarm" \| "reveal" \| "hide" \| "reset")` | Change a trap's state (active GM) |
+| `registerFxProvider({ id, priority, available(), play(context) })` | Add an effects player |
+
+Hooks: `trapwright.ready(api)`, `trapwright.triggered(behavior, results)`, `trapwright.stateChanged(behavior, state)`.
+
+## Known limits
+
+- D&D 5e only. Other systems are not supported yet.
+- Traps use saving throws. Attack-roll traps are not supported yet.
+- The SRD's Rolling Stone is not included; it moves like a creature and is planned for Premium.
+- Animations need Sequencer and JB2A installed in the world. The free JB2A library has no darts, so Poisoned
+  Darts uses an arrow.
+- Door traps fire when a player opens a door; doors opened by the GM do not set them off.
+
+## Development
+
+```bash
+npm test            # unit tests (Node 20+, no dependencies to install)
+npm run package     # dist/module.zip + dist/module.json for a GitHub release
+```
+
+To install on a test server without copying files:
+
+```bash
+npm run package -- --base-url http://<this-computer>:8765
+python3 -m http.server 8765 --directory dist
+```
+
+Then, as a Gamemaster: *Manage Modules → Install Module → Manifest URL* → `http://<this-computer>:8765/module.json`.
+
+## Project layout
+
+| Path | What |
+|---|---|
+| `src/main.mjs` | Entry point: registers the trap behavior |
+| `src/core/` | Trap lifecycle, level scaling, effect calculations, and preset validation |
+| `src/systems/dnd5e.mjs` | Native D&D 5e document calls for rolls, damage, and conditions |
+| `src/config.mjs` | Constants (no Foundry globals, so it can be imported in Node) |
+| `src/region/trap-behavior.mjs` | The data stored on each trap, and the Region events it listens for |
+| `lang/en.json` | English text |
+| `test/` | Unit tests (`node --test`) with a small stand-in for Foundry's globals |
+| `scripts/package.mjs` | Builds the release zip |
+
+## Credits
+
+See [CREDITS.md](CREDITS.md) (also in-game from the palette's Credits button). Seven trap presets use material
+from SRD 5.2.1 by Wizards of the Coast LLC, used under CC-BY-4.0.

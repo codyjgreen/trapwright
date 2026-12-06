@@ -1,0 +1,210 @@
+/**
+ * Trapwright Premium entry point. Everything is registered through the free core's public API.
+ * @module trapwright-premium/main
+ */
+import { MAX_CHAIN_DEPTH, dueSteps, normalizeLinks, planChain } from "./chains.mjs";
+import { createCuratedProvider, playLocalShake } from "./fx-curated.mjs";
+import { createChestHandler } from "./chests.mjs";
+import { handleOpenRequest, openChestDialog, placeChest, renderChestButton } from "./chests-ui.mjs";
+import { openConstellation } from "./constellation-ui.mjs";
+import { openGenerator } from "./generator-ui.mjs";
+import { createPlateHandler, MODULE_ID, PUZZLE_TYPE, PuzzlePlateBehaviorType, setPlateHandler } from "./puzzle.mjs";
+import { createTouchDeckActions, installTouchDeckActions } from "./touch-deck.mjs";
+
+const TRAP_TYPE = "trapwright.trap";
+const isActiveGM = () => game.users.activeGM?.isSelf === true;
+
+Hooks.once("init", () => {
+  CONFIG.RegionBehavior.dataModels[PUZZLE_TYPE] = PuzzlePlateBehaviorType;
+  CONFIG.RegionBehavior.typeIcons[PUZZLE_TYPE] = "fa-solid fa-puzzle-piece";
+});
+
+Hooks.once("trapwright.ready", api => {
+  registerPacks(api).catch(error => console.error("Trapwright Premium packs", error));
+
+  const sequencerActive = () => game.modules.get("sequencer")?.active === true && !!globalThis.Sequencer?.Database;
+  const reducedMotion = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  api.registerFxProvider(createCuratedProvider({
+    isActive: sequencerActive,
+    exists: key => globalThis.Sequencer.Database.entryExists(key),
+    sequence: () => new globalThis.Sequence(),
+    reducedMotion
+  }));
+  // Every client shakes its own screen, so each player's reduced-motion preference is respected.
+  Hooks.on("trapwright.stateChanged", (behavior, state) => {
+    if ( state !== "triggered" || !sequencerActive() ) return;
+    try {
+      playLocalShake(behavior.system.presetId, {
+        exists: key => globalThis.Sequencer.Database.entryExists(key),
+        sequence: () => new globalThis.Sequence(),
+        reducedMotion: reducedMotion() || !game.settings.get("trapwright", "feedback")
+      });
+    } catch ( error ) {
+      console.error("Trapwright Premium shake", error);
+    }
+  });
+
+  setPlateHandler(createPlateHandler({
+    isActiveGM, api,
+    notify: (outcome, { group }) => ChatMessage.implementation.create({
+      content: game.i18n.format(`TRAPWRIGHT_PREMIUM.Puzzle.Outcome.${outcome}`, { group }),
+      whisper: ChatMessage.implementation.getWhisperRecipients("GM").map(user => user.id)
+    })
+  }));
+
+  installChains(api);
+
+  const openChest = createChestHandler({
+    isActiveGM, api, moduleId: MODULE_ID, resolve: uuid => fromUuid(uuid),
+    notify: (outcome, { token }) => ChatMessage.implementation.create({
+      content: game.i18n.format(`TRAPWRIGHT_PREMIUM.Chest.Outcome.${outcome}`, { name: foundry.utils.escapeHTML(token.name) })
+    })
+  });
+  Hooks.on("createChatMessage", (message, _options, userId) => {
+    handleOpenRequest(message, userId, openChest).catch(error => console.error("Trapwright Premium chest", error));
+  });
+  Hooks.on("renderTokenHUD", renderChestButton);
+  game.modules.get(MODULE_ID).api = Object.freeze({
+    placeChest: (scene, options) => placeChest(api, scene, options)
+  });
+
+  const touchDeck = game.modules.get("foundry-touch-deck");
+  if ( touchDeck?.active ) installTouchDeckActions(touchDeck.api, createTouchDeckActions(api));
+
+  Hooks.on("getSceneControlButtons", controls => {
+    if ( !game.user.isGM || !controls.regions ) return;
+    controls.regions.tools.trapwrightGenerator = {
+      name: "trapwrightGenerator",
+      title: "TRAPWRIGHT_PREMIUM.Generator.Title",
+      icon: "fa-solid fa-dice",
+      button: true,
+      onChange: () => openGenerator(api)
+    };
+    controls.regions.tools.trapwrightChest = {
+      name: "trapwrightChest",
+      title: "TRAPWRIGHT_PREMIUM.Chest.Title",
+      icon: "fa-solid fa-box-open",
+      button: true,
+      onChange: () => openChestDialog(api)
+    };
+    controls.regions.tools.trapwrightConstellation = {
+      name: "trapwrightConstellation",
+      title: "TRAPWRIGHT_PREMIUM.Constellation.Title",
+      icon: "fa-solid fa-star",
+      button: true,
+      onChange: () => openConstellation(api)
+    };
+  });
+  ui.controls?.render();
+});
+
+/* -------------------------------------------- */
+/*  Trap packs                                  */
+/* -------------------------------------------- */
+
+/** Monthly packs are data only: a folder of presets listed in its index.json. */
+export const PACKS = Object.freeze([{ folder: "sun-king", name: "Tomb of the Sun King" }]);
+
+async function registerPacks(api) {
+  const load = async path => {
+    const response = await fetch(foundry.utils.getRoute(`modules/${MODULE_ID}/packs/${path}`));
+    if ( !response.ok ) throw new Error(`Unable to load ${path} (${response.status}).`);
+    return response.json();
+  };
+  for ( const { folder, name } of PACKS ) {
+    const files = await load(`${folder}/index.json`);
+    api.registerPresets(name, await Promise.all(files.map(file => load(`${folder}/${file}`))));
+  }
+}
+
+/* -------------------------------------------- */
+/*  Chained traps                               */
+/* -------------------------------------------- */
+
+function installChains(api) {
+  // The chain that led to each firing, so a loop A → B → A stops.
+  const paths = new Map();
+
+  async function fire(step, token) {
+    if ( !isActiveGM() ) return;
+    const target = await fromUuid(step.uuid);
+    const scene = target?.parent?.parent;
+    const actorToken = token?.parent === scene ? token : scene?.tokens.find(candidate => candidate.actor);
+    if ( target?.type !== TRAP_TYPE || !actorToken ) return;
+    paths.set(target.uuid, step.path);
+    try {
+      await api.trigger(target, { token: actorToken });
+    } catch ( error ) {
+      console.error("Trapwright Premium chain", error);
+    } finally {
+      paths.delete(target.uuid);
+    }
+  }
+
+  Hooks.on("trapwright.triggered", async (behavior, results) => {
+    if ( !isActiveGM() ) return;
+    const links = normalizeLinks(behavior.getFlag(MODULE_ID, "chain"));
+    if ( !links.length ) return;
+    const scene = behavior.parent.parent;
+    const combat = game.combat?.started && game.combat.scene?.id === scene.id ? game.combat : null;
+    const path = [...(paths.get(behavior.uuid) ?? []), behavior.uuid];
+    const { now, later } = planChain(links, { combat, path });
+    const token = results.find(result => result.token)?.token;
+    if ( later.length ) {
+      const pending = scene.getFlag(MODULE_ID, "pendingChains") ?? [];
+      await scene.setFlag(MODULE_ID, "pendingChains",
+        [...pending, ...later.map(step => ({ ...step, tokenUuid: token?.uuid ?? "" }))]);
+    }
+    for ( const step of now ) await fire(step, token);
+  });
+
+  Hooks.on("updateCombat", async (combat, changes) => {
+    if ( !isActiveGM() || !("round" in changes) || !combat.scene ) return;
+    const scene = combat.scene;
+    const pending = scene.getFlag(MODULE_ID, "pendingChains") ?? [];
+    if ( !pending.length ) return;
+    const { due, waiting } = dueSteps(pending, { combatId: combat.id, round: combat.round });
+    if ( !due.length ) return;
+    await scene.setFlag(MODULE_ID, "pendingChains", waiting);
+    for ( const step of due ) {
+      if ( step.path.length >= MAX_CHAIN_DEPTH ) continue;
+      await fire(step, step.tokenUuid ? await fromUuid(step.tokenUuid) : null);
+    }
+  });
+
+  // A "Chain" section in the core trap editor: pick the traps this one sets off.
+  Hooks.on("renderTrapEditor", (app, element) => {
+    const root = element instanceof HTMLElement ? element : element?.[0];
+    const tab = root?.querySelector('section.tab[data-tab="reset"]');
+    if ( !tab || tab.querySelector(".trapwright-premium-chain") ) return;
+    const behavior = app.behavior;
+    const scene = behavior.parent.parent;
+    const others = scene.regions.contents.flatMap(region => region.behaviors.contents)
+      .filter(candidate => candidate.type === TRAP_TYPE && candidate !== behavior);
+    const links = normalizeLinks(behavior.getFlag(MODULE_ID, "chain"));
+    const { escapeHTML } = foundry.utils;
+    const rows = [...links, { uuid: "", delay: 0 }].map((link, index) => {
+      const options = [`<option value="">${escapeHTML(game.i18n.localize("TRAPWRIGHT_PREMIUM.Chain.None"))}</option>`,
+        ...others.map(other => `<option value="${escapeHTML(other.uuid)}" ${other.uuid === link.uuid ? "selected" : ""}>`
+          + `${escapeHTML(other.region.name)} · ${escapeHTML(other.name)}</option>`)].join("");
+      const name = `flags.${MODULE_ID}.chain.${index}`;
+      return `<div class="form-group"><label>${escapeHTML(game.i18n.localize("TRAPWRIGHT_PREMIUM.Chain.Target"))}</label>
+        <div class="form-fields"><select name="${name}.uuid">${options}</select>
+        <input type="number" name="${name}.delay" min="0" step="1" value="${link.delay}"
+          aria-label="${escapeHTML(game.i18n.localize("TRAPWRIGHT_PREMIUM.Chain.Delay"))}"></div></div>`;
+    }).join("");
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "trapwright-premium-chain";
+    fieldset.innerHTML = `<legend>${escapeHTML(game.i18n.localize("TRAPWRIGHT_PREMIUM.Chain.Legend"))}</legend>${rows}
+      <p class="hint">${escapeHTML(game.i18n.localize("TRAPWRIGHT_PREMIUM.Chain.Hint"))}</p>`;
+    tab.append(fieldset);
+  });
+
+  // Store the editor's chain rows as a clean array.
+  Hooks.on("preUpdateRegionBehavior", (behavior, changes) => {
+    const raw = changes.flags?.[MODULE_ID]?.chain;
+    if ( behavior.type !== TRAP_TYPE || raw === undefined ) return;
+    // Arrays replace the stored value outright, so removed rows disappear.
+    changes.flags[MODULE_ID].chain = normalizeLinks(raw);
+  });
+}

@@ -1,0 +1,42 @@
+<div class="trapwright-editor">
+  <nav class="tabs" aria-label="{{localize "TRAPWRIGHT.Editor.Title"}}">
+    {{#each tabs}}
+    <button type="button" class="{{cssClass}}" data-action="tab" data-group="{{group}}" data-tab="{{id}}">{{localize label}}</button>
+    {{/each}}
+  </nav>
+  <div class="trapwright-editor-fields standard-form">
+    {{#each sections}}
+    <section class="tab {{cssClass}}" data-tab="{{id}}" data-group="editor">
+      {{#if isBasics}}
+      <label class="trapwright-editor-input">{{localize "TRAPWRIGHT.Editor.Name"}} <input name="name" value="{{../name}}" required></label>
+      {{#if ../preset}}<p>{{localize "TRAPWRIGHT.Label.Preset"}} · {{../preset}}</p>{{/if}}
+      <label class="trapwright-editor-input">{{localize "TRAPWRIGHT.Label.Notes"}}
+        <textarea name="system.notes" rows="3">{{../notes}}</textarea>
+      </label>
+      {{/if}}
+      {{#each fields}}{{formGroup field name=path value=value rootId=rootId localize=true}}{{/each}}
+      {{#if isEffect}}
+      <label class="trapwright-editor-input">{{localize "TRAPWRIGHT.Editor.Shape"}}
+        <textarea name="system.effectArea.shape" rows="3">{{../shape}}</textarea>
+      </label>
+      {{#each ../groups}}
+      <fieldset>
+        <legend>{{localize label}}</legend>
+        {{#each rows}}
+        <div class="trapwright-editor-row">
+          {{#each fields}}{{formGroup field name=path value=value rootId=rootId localize=true}}{{/each}}
+          <button type="button" data-action="remove" data-collection="{{../key}}" data-index="{{index}}">{{localize "TRAPWRIGHT.Editor.Remove"}}</button>
+        </div>
+        {{/each}}
+        <button type="button" data-action="add" data-collection="{{key}}">{{localize "TRAPWRIGHT.Editor.Add"}}</button>
+      </fieldset>
+      {{/each}}
+      {{/if}}
+    </section>
+    {{/each}}
+  </div>
+  <footer class="trapwright-actions-row">
+    <button type="submit">{{localize "TRAPWRIGHT.Editor.Save"}}</button>
+    {{#if canReset}}<button type="button" data-action="resetPreset">{{localize "TRAPWRIGHT.Editor.ResetPreset"}}</button>{{/if}}
+  </footer>
+</div>

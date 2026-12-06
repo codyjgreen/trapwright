@@ -1,0 +1,102 @@
+{
+  "id": "srd.collapsing-roof",
+  "name": "Collapsing Roof",
+  "source": "SRD 5.2.1",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "trigger"
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 13,
+    "onSuccess": "half"
+  },
+  "damage": [
+    {
+      "formula": "2d10",
+      "type": "bludgeoning"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 11,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "auto",
+    "hint": "Once found, the trip wire can be cut or avoided."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": true
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "save": {
+        "dc": 15
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "save": {
+        "dc": 17
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "damage": [
+        {
+          "formula": "18d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "save": {
+        "dc": 19
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 3,
+    "h": 3
+  },
+  "text": "A trip wire topples weak supports and an unstable section of ceiling collapses on everyone beneath it. Rubble turns the area into Difficult Terrain.",
+  "icon": "fa-solid fa-house-crack",
+  "sound": "sounds/drums.wav"
+}

@@ -1,0 +1,319 @@
+{
+  "TRAPWRIGHT.Palette.Draw": "Draw area",
+  "TRAPWRIGHT.Palette.DrawHint": "Drag a rectangle on the map, or press Escape to cancel.",
+  "TRAPWRIGHT.Palette.DrawFailed": "The trap area could not be created.",
+  "TRAPWRIGHT.Editor.Title": "Edit trap",
+  "TRAPWRIGHT.Editor.Name": "Name",
+  "TRAPWRIGHT.Editor.Tab.basics": "Basics",
+  "TRAPWRIGHT.Editor.Tab.trigger": "Trigger",
+  "TRAPWRIGHT.Editor.Tab.detection": "Detect and disarm",
+  "TRAPWRIGHT.Editor.Tab.effect": "Effect",
+  "TRAPWRIGHT.Editor.Tab.reset": "Reset",
+  "TRAPWRIGHT.Editor.List.damage": "Damage rolls",
+  "TRAPWRIGHT.Editor.List.conditions": "Conditions",
+  "TRAPWRIGHT.Editor.Shape": "Custom effect shape (JSON)",
+  "TRAPWRIGHT.Editor.Add": "Add",
+  "TRAPWRIGHT.Editor.Remove": "Remove",
+  "TRAPWRIGHT.Editor.Save": "Save changes",
+  "TRAPWRIGHT.Editor.ResetPreset": "Restore preset rules",
+  "TRAPWRIGHT.Editor.ResetHint": "Restore the preset rules for this level? You can review the changes before saving.",
+  "TRAPWRIGHT.Editor.Invalid": "Enter a trap name and valid JSON for the effect shape.",
+  "TRAPWRIGHT.Palette.Title": "Traps",
+  "TRAPWRIGHT.Palette.Search": "Search presets",
+  "TRAPWRIGHT.Palette.Level": "Party level",
+  "TRAPWRIGHT.Palette.Severity": "Severity",
+  "TRAPWRIGHT.Palette.Pack": "Pack",
+  "TRAPWRIGHT.Palette.All": "All",
+  "TRAPWRIGHT.Palette.Empty": "No matching traps.",
+  "TRAPWRIGHT.Palette.Place": "Place on map",
+  "TRAPWRIGHT.Palette.PlaceHint": "Click the map to place the trap. Hold Shift to place another, or press Escape to cancel.",
+  "TRAPWRIGHT.SceneTraps.Title": "Scene Traps",
+  "TRAPWRIGHT.SceneTraps.Empty": "This scene has no traps.",
+  "TRAPWRIGHT.SceneTraps.RevealAll": "Reveal all",
+  "TRAPWRIGHT.SceneTraps.HideAll": "Hide all",
+  "TRAPWRIGHT.SceneTraps.Level": "Level {level}",
+  "TRAPWRIGHT.SceneTraps.Fires": "Fired {fires}",
+  "TRAPWRIGHT.SceneTraps.Pan": "Pan to",
+  "TRAPWRIGHT.SceneTraps.Reveal": "Reveal",
+  "TRAPWRIGHT.SceneTraps.Hide": "Hide",
+  "TRAPWRIGHT.SceneTraps.Arm": "Arm",
+  "TRAPWRIGHT.SceneTraps.Disarm": "Disarm",
+  "TRAPWRIGHT.SceneTraps.Trigger": "Trigger",
+  "TRAPWRIGHT.SceneTraps.Reset": "Reset",
+  "TRAPWRIGHT.SceneTraps.SelectToken": "Select a token to trigger the trap.",
+  "TRAPWRIGHT.SceneTraps.ActiveGM": "Only the active GM can change a trap.",
+  "TRAPWRIGHT.SceneTraps.Unavailable": "This trap cannot take that action right now.",
+  "TRAPWRIGHT.Actions.search": "Search for traps",
+  "TRAPWRIGHT.Actions.study": "Study for traps",
+  "TRAPWRIGHT.Actions.disarm": "Disarm trap",
+  "TRAPWRIGHT.Actions.Requested": "Trap action requested.",
+  "TRAPWRIGHT.Actions.RequestFailed": "The trap action could not be requested.",
+  "TRAPWRIGHT.Actions.NoGM": "A GM must be online to resolve a trap action.",
+  "TRAPWRIGHT.Actions.ConfirmItem": "Confirm that {token} uses the item needed to disarm {trap}. {hint}",
+  "TRAPWRIGHT.Actions.Result.found": "You found a trap.",
+  "TRAPWRIGHT.Actions.Result.nothing": "You found nothing new.",
+  "TRAPWRIGHT.Actions.Result.disarmed": "You disarmed the trap.",
+  "TRAPWRIGHT.Actions.Result.triggered": "The trap went off during the disarm attempt.",
+  "TRAPWRIGHT.Actions.Result.failed": "You did not disarm the trap.",
+  "TRAPWRIGHT.Settings.RollMode.Name": "Trap saving throws",
+  "TRAPWRIGHT.Settings.RollMode.Ask": "Ask the player",
+  "TRAPWRIGHT.Settings.RollMode.Auto": "GM rolls automatically",
+  "TRAPWRIGHT.Settings.SaveTimeout.Name": "Seconds to wait for a player's saving throw",
+  "TRAPWRIGHT.Chat.TrapNoticed": "{token} notices {trap}.",
+  "TRAPWRIGHT.Chat.SavePrompt": "A trap calls for a saving throw.",
+  "TRAPWRIGHT.Chat.RollSave": "Roll save",
+  "TRAPWRIGHT.Chat.Status.resolved": "Resolved",
+  "TRAPWRIGHT.Chat.Status.skipped": "No actor",
+  "TRAPWRIGHT.Chat.Status.cancelled": "Save cancelled",
+  "TRAPWRIGHT.Chat.Status.error": "Error resolving trap",
+  "TRAPWRIGHT.Chat.SaveTotal": "Save {total}",
+  "TRAPWRIGHT.Chat.RolledDamage": "Rolled {rolled} (×{multiplier} before defenses)",
+  "TRAPWRIGHT.Chat.DamageCancelled": "Damage cancelled",
+  "TRAPWRIGHT.Settings.StopMovement.Name": "Stop movement when a trap fires",
+  "TYPES.RegionBehavior.trapwright.trap": "Trap",
+  "TRAPWRIGHT.Behavior": {
+    "FIELDS": {
+      "presetId": {
+        "label": "TRAPWRIGHT.Label.Preset"
+      },
+      "level": {
+        "label": "TRAPWRIGHT.Label.Level"
+      },
+      "severity": {
+        "label": "TRAPWRIGHT.Label.Severity"
+      },
+      "trigger": {
+        "label": "TRAPWRIGHT.Label.Trigger",
+        "kind": {
+          "label": "TRAPWRIGHT.Label.TriggerKind"
+        },
+        "who": {
+          "label": "TRAPWRIGHT.Label.TriggerWho"
+        },
+        "alsoOnTurnStart": {
+          "label": "TRAPWRIGHT.Label.TriggerAlsoOnTurnStart"
+        },
+        "firstPerTurn": {
+          "label": "TRAPWRIGHT.Label.TriggerFirstPerTurn"
+        }
+      },
+      "effectArea": {
+        "label": "TRAPWRIGHT.Label.EffectArea",
+        "mode": {
+          "label": "TRAPWRIGHT.Label.EffectAreaMode"
+        },
+        "shape": {
+          "label": "TRAPWRIGHT.Label.EffectAreaShape"
+        }
+      },
+      "save": {
+        "label": "TRAPWRIGHT.Label.Save",
+        "ability": {
+          "label": "TRAPWRIGHT.Label.SaveAbility"
+        },
+        "dc": {
+          "label": "TRAPWRIGHT.Label.SaveDC"
+        },
+        "onSuccess": {
+          "label": "TRAPWRIGHT.Label.SaveOnSuccess"
+        }
+      },
+      "attack": {
+        "label": "TRAPWRIGHT.Label.Attack",
+        "enabled": {
+          "label": "TRAPWRIGHT.Label.AttackEnabled"
+        },
+        "bonus": {
+          "label": "TRAPWRIGHT.Label.AttackBonus"
+        }
+      },
+      "damage": {
+        "label": "TRAPWRIGHT.Label.Damage",
+        "element": {
+          "formula": {
+            "label": "TRAPWRIGHT.Label.DamageFormula"
+          },
+          "type": {
+            "label": "TRAPWRIGHT.Label.DamageType"
+          },
+          "perUnit": {
+            "label": "TRAPWRIGHT.Label.DamagePerUnit"
+          }
+        }
+      },
+      "conditions": {
+        "label": "TRAPWRIGHT.Label.Conditions",
+        "element": {
+          "statusId": {
+            "label": "TRAPWRIGHT.Label.ConditionStatusId"
+          },
+          "onFail": {
+            "label": "TRAPWRIGHT.Label.ConditionOnFail"
+          },
+          "duration": {
+            "label": "TRAPWRIGHT.Label.ConditionDuration"
+          }
+        }
+      },
+      "detect": {
+        "label": "TRAPWRIGHT.Label.Detect",
+        "action": {
+          "label": "TRAPWRIGHT.Label.DetectAction"
+        },
+        "skill": {
+          "label": "TRAPWRIGHT.Label.DetectSkill"
+        },
+        "dc": {
+          "label": "TRAPWRIGHT.Label.DetectDC"
+        },
+        "passive": {
+          "label": "TRAPWRIGHT.Label.DetectPassive"
+        },
+        "range": {
+          "label": "TRAPWRIGHT.Label.DetectRange"
+        }
+      },
+      "disarm": {
+        "label": "TRAPWRIGHT.Label.Disarm",
+        "kind": {
+          "label": "TRAPWRIGHT.Label.DisarmKind"
+        },
+        "skill": {
+          "label": "TRAPWRIGHT.Label.DisarmSkill"
+        },
+        "tool": {
+          "label": "TRAPWRIGHT.Label.DisarmTool"
+        },
+        "dc": {
+          "label": "TRAPWRIGHT.Label.DisarmDC"
+        },
+        "failBy": {
+          "label": "TRAPWRIGHT.Label.DisarmFailBy"
+        },
+        "failTriggers": {
+          "label": "TRAPWRIGHT.Label.DisarmFailTriggers"
+        },
+        "hint": {
+          "label": "TRAPWRIGHT.Label.DisarmHint"
+        }
+      },
+      "reset": {
+        "label": "TRAPWRIGHT.Label.Reset",
+        "kind": {
+          "label": "TRAPWRIGHT.Label.ResetKind"
+        },
+        "maxFires": {
+          "label": "TRAPWRIGHT.Label.ResetMaxFires"
+        }
+      },
+      "state": {
+        "label": "TRAPWRIGHT.Label.State"
+      },
+      "revealedTo": {
+        "label": "TRAPWRIGHT.Label.RevealedTo",
+        "element": {
+          "label": "TRAPWRIGHT.Label.RevealedTo"
+        }
+      },
+      "revealedAll": {
+        "label": "TRAPWRIGHT.Label.RevealedAll"
+      },
+      "revealOnTrigger": {
+        "label": "TRAPWRIGHT.Label.RevealOnTrigger"
+      },
+      "fires": {
+        "label": "TRAPWRIGHT.Label.Fires"
+      },
+      "lastFiredTurn": {
+        "label": "TRAPWRIGHT.Label.LastFiredTurn"
+      },
+      "notes": {
+        "label": "TRAPWRIGHT.Label.Notes"
+      }
+    }
+  },
+  "TRAPWRIGHT.Label.Preset": "Preset",
+  "TRAPWRIGHT.Label.Level": "Level",
+  "TRAPWRIGHT.Label.Severity": "Severity",
+  "TRAPWRIGHT.Label.Trigger": "Trigger",
+  "TRAPWRIGHT.Label.TriggerKind": "Triggered by",
+  "TRAPWRIGHT.Label.TriggerWho": "Affects",
+  "TRAPWRIGHT.Label.TriggerAlsoOnTurnStart": "Also trigger at the start of a turn",
+  "TRAPWRIGHT.Label.TriggerFirstPerTurn": "Only the first time each turn",
+  "TRAPWRIGHT.Label.EffectArea": "Effect area",
+  "TRAPWRIGHT.Label.EffectAreaMode": "Area",
+  "TRAPWRIGHT.Label.EffectAreaShape": "Shape",
+  "TRAPWRIGHT.Label.Save": "Saving throw",
+  "TRAPWRIGHT.Label.SaveAbility": "Ability",
+  "TRAPWRIGHT.Label.SaveDC": "Difficulty class",
+  "TRAPWRIGHT.Label.SaveOnSuccess": "On a success",
+  "TRAPWRIGHT.Label.Attack": "Attack roll",
+  "TRAPWRIGHT.Label.AttackEnabled": "Use an attack roll",
+  "TRAPWRIGHT.Label.AttackBonus": "Attack bonus",
+  "TRAPWRIGHT.Label.Damage": "Damage",
+  "TRAPWRIGHT.Label.DamageFormula": "Formula",
+  "TRAPWRIGHT.Label.DamageType": "Type",
+  "TRAPWRIGHT.Label.DamagePerUnit": "Per unit of",
+  "TRAPWRIGHT.Label.Conditions": "Conditions",
+  "TRAPWRIGHT.Label.ConditionStatusId": "Condition",
+  "TRAPWRIGHT.Label.ConditionOnFail": "Only on a failed save",
+  "TRAPWRIGHT.Label.ConditionDuration": "Duration",
+  "TRAPWRIGHT.Label.Detect": "Detect",
+  "TRAPWRIGHT.Label.DetectAction": "Action",
+  "TRAPWRIGHT.Label.DetectSkill": "Skill",
+  "TRAPWRIGHT.Label.DetectDC": "Difficulty class",
+  "TRAPWRIGHT.Label.DetectPassive": "Passive scores notice it",
+  "TRAPWRIGHT.Label.DetectRange": "Range (ft)",
+  "TRAPWRIGHT.Label.Disarm": "Disarm",
+  "TRAPWRIGHT.Label.DisarmKind": "How",
+  "TRAPWRIGHT.Label.DisarmSkill": "Skill",
+  "TRAPWRIGHT.Label.DisarmTool": "Tool",
+  "TRAPWRIGHT.Label.DisarmDC": "Difficulty class",
+  "TRAPWRIGHT.Label.DisarmFailBy": "Fails and triggers at",
+  "TRAPWRIGHT.Label.DisarmFailTriggers": "A failed check sets it off",
+  "TRAPWRIGHT.Label.DisarmHint": "Hint",
+  "TRAPWRIGHT.Label.Reset": "Reset",
+  "TRAPWRIGHT.Label.ResetKind": "Resets",
+  "TRAPWRIGHT.Label.ResetMaxFires": "Maximum times it can fire (0 = no limit)",
+  "TRAPWRIGHT.Label.State": "State",
+  "TRAPWRIGHT.Label.RevealedTo": "Revealed to",
+  "TRAPWRIGHT.Label.RevealedAll": "Revealed to everyone",
+  "TRAPWRIGHT.Label.RevealOnTrigger": "Reveal to everyone when triggered",
+  "TRAPWRIGHT.Label.LastFiredTurn": "Last combat turn fired",
+  "TRAPWRIGHT.Label.Fires": "Times fired",
+  "TRAPWRIGHT.Label.Notes": "GM notes",
+  "TRAPWRIGHT.Choices.severity.nuisance": "Nuisance",
+  "TRAPWRIGHT.Choices.severity.deadly": "Deadly",
+  "TRAPWRIGHT.Choices.triggerKind.enter": "A creature enters",
+  "TRAPWRIGHT.Choices.triggerKind.turnStart": "A creature starts its turn here",
+  "TRAPWRIGHT.Choices.triggerKind.interact": "A creature opens or uses something",
+  "TRAPWRIGHT.Choices.triggerKind.manual": "The GM triggers it",
+  "TRAPWRIGHT.Choices.triggerWho.first": "Only the first creature",
+  "TRAPWRIGHT.Choices.triggerWho.each": "Every creature",
+  "TRAPWRIGHT.Choices.effectAreaMode.triggerer": "The creature that triggered it",
+  "TRAPWRIGHT.Choices.effectAreaMode.trigger": "Everything in the trigger area",
+  "TRAPWRIGHT.Choices.effectAreaMode.shape": "Everything in the shape below",
+  "TRAPWRIGHT.Choices.saveSuccess.half": "Half damage",
+  "TRAPWRIGHT.Choices.saveSuccess.none": "No effect",
+  "TRAPWRIGHT.Choices.saveSuccess.negate": "Nothing happens",
+  "TRAPWRIGHT.Choices.detectAction.search": "Search (Perception)",
+  "TRAPWRIGHT.Choices.detectAction.study": "Study (Investigation)",
+  "TRAPWRIGHT.Choices.disarmKind.none": "Nothing to do",
+  "TRAPWRIGHT.Choices.disarmKind.auto": "Automatically, no check",
+  "TRAPWRIGHT.Choices.disarmKind.check": "Ability check",
+  "TRAPWRIGHT.Choices.disarmKind.item": "Use an item (GM confirms)",
+  "TRAPWRIGHT.Choices.resetKind.never": "Never",
+  "TRAPWRIGHT.Choices.resetKind.nextTurn": "At the start of the next turn",
+  "TRAPWRIGHT.Choices.resetKind.manual": "Only when the GM resets it",
+  "TRAPWRIGHT.Choices.state.hidden": "Hidden",
+  "TRAPWRIGHT.Choices.state.revealed": "Revealed",
+  "TRAPWRIGHT.Choices.state.disarmed": "Disarmed",
+  "TRAPWRIGHT.Choices.state.triggered": "Triggered",
+  "TRAPWRIGHT.Choices.state.spent": "Spent",
+  "TRAPWRIGHT.Palette.Credits": "Credits",
+  "TRAPWRIGHT.Credits.Code": "Trapwright © 2026 Cody Green, released under the MIT License.",
+  "TRAPWRIGHT.Credits.SRD": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "TRAPWRIGHT.Credits.Media": "Sounds are Foundry VTT's own interface sounds. Icons are Font Awesome icons bundled with Foundry VTT. Optional animations come from modules the GM installs separately.",
+  "TRAPWRIGHT.Settings.Feedback.Name": "Trap sound and flash",
+  "TRAPWRIGHT.Settings.Feedback.Hint": "Play a short sound and flash the trap area when a trap goes off. The flash is skipped when your system asks for reduced motion."
+}

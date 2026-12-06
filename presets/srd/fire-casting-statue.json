@@ -1,0 +1,113 @@
+{
+  "id": "srd.fire-casting-statue",
+  "name": "Fire-Casting Statue",
+  "source": "SRD 5.2.1",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "each",
+    "alsoOnTurnStart": true,
+    "firstPerTurn": true
+  },
+  "effectArea": {
+    "mode": "shape",
+    "shape": {
+      "type": "cone",
+      "x": -5,
+      "y": 5,
+      "radius": 15,
+      "angle": 53.13,
+      "rotation": 0
+    }
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 15,
+    "onSuccess": "half"
+  },
+  "damage": [
+    {
+      "formula": "2d10",
+      "type": "fire"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 15,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "item",
+    "hint": "Wedge an Iron Spike under the pressure plate, or deface the glyph on the statue with a sharp tool."
+  },
+  "reset": {
+    "kind": "nextTurn",
+    "maxFires": 0
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "fire"
+        }
+      ],
+      "effectArea": {
+        "shape": {
+          "radius": 30
+        }
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "fire"
+        }
+      ],
+      "effectArea": {
+        "shape": {
+          "radius": 60
+        }
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "damage": [
+        {
+          "formula": "18d10",
+          "type": "fire"
+        }
+      ],
+      "effectArea": {
+        "shape": {
+          "radius": 120
+        }
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 2,
+    "h": 2
+  },
+  "text": "Stepping on the pressure plate makes a nearby statue exhale a Cone of magical flame. It fires again at the start of the next turn. Place the trap on the plate, then move the Cone in the trap editor to start at the statue.",
+  "icon": "fa-solid fa-fire"
+}

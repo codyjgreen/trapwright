@@ -1,0 +1,83 @@
+{
+  "id": "srd.falling-net",
+  "name": "Falling Net",
+  "source": "SRD 5.2.1",
+  "severity": {
+    "nuisance": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "triggerer"
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 10,
+    "onSuccess": "negate"
+  },
+  "conditions": [
+    {
+      "statusId": "restrained",
+      "onFail": true
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 11,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "auto",
+    "hint": "Once found, the trip wire can be cut or avoided."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": true
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 12
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 14
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 16
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 1,
+    "h": 2
+  },
+  "text": "A weighted net drops on the first creature to cross the trip wire. Huge or larger creatures succeed automatically. An action and a Strength (Athletics) check against the same DC frees a creature.",
+  "icon": "fa-solid fa-table-cells"
+}

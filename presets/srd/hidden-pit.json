@@ -1,0 +1,87 @@
+{
+  "id": "srd.hidden-pit",
+  "name": "Hidden Pit",
+  "source": "SRD 5.2.1",
+  "severity": {
+    "nuisance": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "triggerer"
+  },
+  "damage": [
+    {
+      "formula": "1d6",
+      "type": "bludgeoning"
+    }
+  ],
+  "detect": {
+    "action": "study",
+    "skill": "inv",
+    "dc": 15,
+    "passive": false,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "item",
+    "hint": "Wedge an Iron Spike between the lid and the floor, or hold it shut with Arcane Lock."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": true
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "damage": [
+        {
+          "formula": "3d6",
+          "type": "bludgeoning"
+        }
+      ]
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "damage": [
+        {
+          "formula": "6d6",
+          "type": "bludgeoning"
+        }
+      ]
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "damage": [
+        {
+          "formula": "12d6",
+          "type": "bludgeoning"
+        }
+      ]
+    }
+  ],
+  "defaultSize": {
+    "w": 2,
+    "h": 2
+  },
+  "text": "A hinged lid swings open and the creature falls into a pit (10 feet deep; 30, 60 or 120 feet at higher levels). The lid stays open. Climbing out needs a Climb Speed, climbing gear or magic.",
+  "icon": "fa-solid fa-circle-down"
+}

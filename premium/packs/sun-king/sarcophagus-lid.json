@@ -1,0 +1,119 @@
+{
+  "id": "sun-king.sarcophagus-lid",
+  "name": "Sliding Sarcophagus Lid",
+  "source": "Tomb of the Sun King",
+  "severity": {
+    "nuisance": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "manual",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "triggerer"
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 10,
+    "onSuccess": "negate"
+  },
+  "damage": [
+    {
+      "formula": "1d10",
+      "type": "bludgeoning"
+    }
+  ],
+  "detect": {
+    "action": "study",
+    "skill": "inv",
+    "dc": 13,
+    "passive": false,
+    "range": 0
+  },
+  "disarm": {
+    "kind": "check",
+    "skill": "ath",
+    "dc": 13,
+    "hint": "Brace the lid with a crowbar or iron spikes using a Strength (Athletics) check before prying it open."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "conditions": [
+    {
+      "statusId": "prone",
+      "onFail": true
+    }
+  ],
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": true
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 12
+      },
+      "damage": [
+        {
+          "formula": "2d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 15
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 14
+      },
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 17
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 16
+      },
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 19
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 1,
+    "h": 2
+  },
+  "text": "The heavy lid slides off its counterweight and slams down on whoever is prying at it. Set it off from the trap list when someone opens the sarcophagus.",
+  "icon": "fa-solid fa-box-archive",
+  "sound": "sounds/drums.wav"
+}

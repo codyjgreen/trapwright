@@ -1,0 +1,103 @@
+{
+  "id": "srd.spiked-pit",
+  "name": "Spiked Pit",
+  "source": "SRD 5.2.1",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "triggerer"
+  },
+  "damage": [
+    {
+      "formula": "1d6",
+      "type": "bludgeoning"
+    },
+    {
+      "formula": "2d8",
+      "type": "piercing"
+    }
+  ],
+  "detect": {
+    "action": "study",
+    "skill": "inv",
+    "dc": 15,
+    "passive": false,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "item",
+    "hint": "Wedge an Iron Spike between the lid and the floor, or hold it shut with Arcane Lock."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": true
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "damage": [
+        {
+          "formula": "3d6",
+          "type": "bludgeoning"
+        },
+        {
+          "formula": "3d8",
+          "type": "piercing"
+        }
+      ]
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "damage": [
+        {
+          "formula": "6d6",
+          "type": "bludgeoning"
+        },
+        {
+          "formula": "8d8",
+          "type": "piercing"
+        }
+      ]
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "damage": [
+        {
+          "formula": "12d6",
+          "type": "bludgeoning"
+        },
+        {
+          "formula": "13d8",
+          "type": "piercing"
+        }
+      ]
+    }
+  ],
+  "defaultSize": {
+    "w": 2,
+    "h": 2
+  },
+  "text": "A hinged lid drops the creature onto sharpened spikes. The lid stays open. Climbing out needs a Climb Speed, climbing gear or magic.",
+  "icon": "fa-solid fa-caret-down"
+}

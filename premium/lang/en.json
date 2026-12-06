@@ -1,0 +1,67 @@
+{
+  "TYPES.RegionBehavior.trapwright-premium.puzzle": "Puzzle plate",
+  "TRAPWRIGHT_PREMIUM.Puzzle": {
+    "FIELDS": {
+      "group": {
+        "label": "TRAPWRIGHT_PREMIUM.Label.Group",
+        "hint": "TRAPWRIGHT_PREMIUM.Label.GroupHint"
+      },
+      "order": {
+        "label": "TRAPWRIGHT_PREMIUM.Label.Order",
+        "hint": "TRAPWRIGHT_PREMIUM.Label.OrderHint"
+      },
+      "trapUuid": {
+        "label": "TRAPWRIGHT_PREMIUM.Label.Trap",
+        "hint": "TRAPWRIGHT_PREMIUM.Label.TrapHint"
+      }
+    }
+  },
+  "TRAPWRIGHT_PREMIUM.Label.Group": "Puzzle group",
+  "TRAPWRIGHT_PREMIUM.Label.GroupHint": "Plates with the same group name form one puzzle.",
+  "TRAPWRIGHT_PREMIUM.Label.Order": "Step",
+  "TRAPWRIGHT_PREMIUM.Label.OrderHint": "Plates must be stepped on from 1 upwards.",
+  "TRAPWRIGHT_PREMIUM.Label.Trap": "Linked trap UUID",
+  "TRAPWRIGHT_PREMIUM.Label.TrapHint": "A wrong plate sets this trap off; solving the puzzle disarms it. Set it on any one plate.",
+  "TRAPWRIGHT_PREMIUM.Puzzle.Outcome.advanced": "Puzzle {group}: a plate clicks into place.",
+  "TRAPWRIGHT_PREMIUM.Puzzle.Outcome.solved": "Puzzle {group}: solved. The linked trap is disarmed.",
+  "TRAPWRIGHT_PREMIUM.Puzzle.Outcome.wrong": "Puzzle {group}: wrong plate! The linked trap fires and the puzzle resets.",
+  "TRAPWRIGHT_PREMIUM.Chain.Legend": "Chained traps",
+  "TRAPWRIGHT_PREMIUM.Chain.Target": "Then set off",
+  "TRAPWRIGHT_PREMIUM.Chain.Delay": "Delay in rounds",
+  "TRAPWRIGHT_PREMIUM.Chain.None": "(nothing)",
+  "TRAPWRIGHT_PREMIUM.Chain.Hint": "When this trap fires, the chosen traps fire too, immediately or after the given number of combat rounds. Outside combat they fire immediately.",
+  "TRAPWRIGHT_PREMIUM.Generator.Title": "Generate traps",
+  "TRAPWRIGHT_PREMIUM.Generator.SelectArea": "Select a Region first: traps are generated inside it.",
+  "TRAPWRIGHT_PREMIUM.Generator.Level": "Party level",
+  "TRAPWRIGHT_PREMIUM.Generator.Severity": "Severity",
+  "TRAPWRIGHT_PREMIUM.Generator.Pack": "Theme (pack)",
+  "TRAPWRIGHT_PREMIUM.Generator.Any": "Any",
+  "TRAPWRIGHT_PREMIUM.Generator.Count": "How many (1–3)",
+  "TRAPWRIGHT_PREMIUM.Generator.Seed": "Seed",
+  "TRAPWRIGHT_PREMIUM.Generator.Random": "Random",
+  "TRAPWRIGHT_PREMIUM.Generator.DeleteArea": "Delete the area Region afterwards",
+  "TRAPWRIGHT_PREMIUM.Generator.NoneFit": "No trap matches those settings or fits in the area.",
+  "TRAPWRIGHT_PREMIUM.Generator.Placed": "Placed {count} hidden trap(s).",
+  "TRAPWRIGHT_PREMIUM.Constellation.Title": "Constellation floor",
+  "TRAPWRIGHT_PREMIUM.Constellation.SelectArea": "Select a Region to lay the star tiles in first.",
+  "TRAPWRIGHT_PREMIUM.Constellation.NoTraps": "Place the trap the stars will guard first.",
+  "TRAPWRIGHT_PREMIUM.Constellation.Trap": "Guards trap",
+  "TRAPWRIGHT_PREMIUM.Constellation.Stars": "Stars",
+  "TRAPWRIGHT_PREMIUM.Constellation.DeleteArea": "Delete the selected area",
+  "TRAPWRIGHT_PREMIUM.Constellation.Hint": "Stepping on star 1 through the last star in order disarms the trap. A wrong star sets it off. Each star's number is in its Region name.",
+  "TRAPWRIGHT_PREMIUM.Constellation.TooSmall": "The area is too small. Select at least 3 × 3 squares.",
+  "TRAPWRIGHT_PREMIUM.Constellation.Star": "Star",
+  "TRAPWRIGHT_PREMIUM.Constellation.Placed": "Placed a constellation of {count} star tiles.",
+  "TRAPWRIGHT_PREMIUM.Chest.Title": "Trapped chest",
+  "TRAPWRIGHT_PREMIUM.Chest.Trap": "Trap",
+  "TRAPWRIGHT_PREMIUM.Chest.Level": "Party level",
+  "TRAPWRIGHT_PREMIUM.Chest.Image": "Chest",
+  "TRAPWRIGHT_PREMIUM.Chest.Style": "Style",
+  "TRAPWRIGHT_PREMIUM.Chest.PlaceHint": "After you confirm, click the map where the chest goes. A hidden trap is placed under it.",
+  "TRAPWRIGHT_PREMIUM.Chest.ClickToPlace": "Click the map to place the chest.",
+  "TRAPWRIGHT_PREMIUM.Chest.Open": "Open chest",
+  "TRAPWRIGHT_PREMIUM.Chest.NoGM": "A GM must be connected to open a chest.",
+  "TRAPWRIGHT_PREMIUM.Chest.Requested": "{name} tries to open a chest.",
+  "TRAPWRIGHT_PREMIUM.Chest.Outcome.opened": "{name} opens the chest.",
+  "TRAPWRIGHT_PREMIUM.Chest.Outcome.triggered": "{name} opens the chest and sets off a trap!"
+}

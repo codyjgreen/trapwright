@@ -1,0 +1,125 @@
+{
+  "id": "sun-king.mummy-dust",
+  "name": "Mummy-Dust Burst",
+  "source": "Tomb of the Sun King",
+  "severity": {
+    "deadly": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "first",
+    "firstPerTurn": false
+  },
+  "effectArea": {
+    "mode": "shape",
+    "shape": {
+      "type": "circle",
+      "x": 2.5,
+      "y": 2.5,
+      "radius": 15
+    }
+  },
+  "save": {
+    "ability": "con",
+    "dc": 13,
+    "onSuccess": "half"
+  },
+  "damage": [
+    {
+      "formula": "2d10",
+      "type": "necrotic"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 14,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "check",
+    "skill": "rel",
+    "dc": 14,
+    "hint": "Recite the Sun King's funeral prayer with an Intelligence (Religion) check to calm the bound dust."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "conditions": [
+    {
+      "statusId": "poisoned",
+      "onFail": true,
+      "duration": "1 minute"
+    }
+  ],
+  "afterTrigger": {
+    "state": "spent"
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 15
+      },
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "necrotic"
+        }
+      ],
+      "detect": {
+        "dc": 16
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 17
+      },
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "necrotic"
+        }
+      ],
+      "detect": {
+        "dc": 18
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 19
+      },
+      "damage": [
+        {
+          "formula": "18d10",
+          "type": "necrotic"
+        }
+      ],
+      "detect": {
+        "dc": 20
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 1,
+    "h": 1
+  },
+  "text": "Burial dust bursts from a crumbling wall niche in a 15-foot cloud. Creatures who breathe it sicken.",
+  "icon": "fa-solid fa-skull",
+  "sound": "sounds/drums.wav"
+}

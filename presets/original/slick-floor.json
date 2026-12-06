@@ -1,0 +1,88 @@
+{
+  "id": "original.slick-floor",
+  "name": "Slick Floor",
+  "source": "Trapwright",
+  "severity": {
+    "nuisance": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "each",
+    "firstPerTurn": true
+  },
+  "effectArea": {
+    "mode": "triggerer"
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 12,
+    "onSuccess": "negate"
+  },
+  "conditions": [
+    {
+      "statusId": "prone",
+      "onFail": true
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 12,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "item",
+    "hint": "Cover the slick surface with sand or another absorbent material."
+  },
+  "reset": {
+    "kind": "nextTurn"
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 14
+      },
+      "detect": {
+        "dc": 14
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 16
+      },
+      "detect": {
+        "dc": 16
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 18
+      },
+      "detect": {
+        "dc": 18
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 2,
+    "h": 2
+  },
+  "text": "A slick coating makes the surface treacherous.",
+  "icon": "fa-solid fa-droplet"
+}

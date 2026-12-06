@@ -1,0 +1,15 @@
+{
+  "name": "trapwright",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Placeable traps for Foundry VTT (module source). Dev tooling only: the module itself has no dependencies.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "package": "node scripts/package.mjs"
+  }
+}

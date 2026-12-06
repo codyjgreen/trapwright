@@ -1,0 +1,208 @@
+/**
+ * Trapwright entry point.
+ * @module trapwright/main
+ */
+
+import { initializePresetAPI } from "./api.mjs";
+import { TrapPalette } from "./ui/palette.mjs";
+import { MODULE_ID, TRAP_ICON, TRAP_TYPE } from "./config.mjs";
+import { handleTrapActionRequest, sendTrapAction } from "./controller/action-requests.mjs";
+import { createTrapActions } from "./controller/trap-actions.mjs";
+import { installTrapMarkers } from "./ui/markers.mjs";
+import { SceneTraps } from "./ui/scene-traps.mjs";
+import { renderTrapActions } from "./ui/token-hud.mjs";
+import { findAreaTargets } from "./controller/area-targets.mjs";
+import { createDoorTriggers } from "./controller/door-triggers.mjs";
+import { createPassiveDetection } from "./controller/detection.mjs";
+import { revealTrapRegion } from "./controller/visibility.mjs";
+import { createRegionEventHandler } from "./controller/foundry-events.mjs";
+import { createSaveRequests } from "./controller/save-requests.mjs";
+import { createTrapRelay } from "./controller/socket.mjs";
+import { createTrapController } from "./controller/trap-controller.mjs";
+import { debug } from "./debug.mjs";
+import { createFxDispatcher } from "./fx/dispatcher.mjs";
+import { DEFAULT_SOUND, playTrapFeedback } from "./fx/feedback.mjs";
+import { createSequencerProvider } from "./fx/sequencer.mjs";
+import { dnd5eAdapter } from "./systems/dnd5e.mjs";
+import { setTrapEventHandler, TrapRegionBehaviorType } from "./region/trap-behavior.mjs";
+
+import { confirmItemDisarm, createSaveCard, postTrapActionOutcome, postTrapNotice, postTrapResult } from "./ui/chat-cards.mjs";
+
+let sceneTraps;
+let palette;
+
+Hooks.on("getSceneControlButtons", controls => {
+  if ( !game.user.isGM || !controls.regions ) return;
+  controls.regions.tools.trapwrightPalette = {
+    name: "trapwrightPalette",
+    title: "TRAPWRIGHT.Palette.Title",
+    icon: "fa-solid fa-square-plus",
+    button: true,
+    onChange: () => palette?.render({ force: true })
+  };
+  controls.regions.tools.trapwrightSceneTraps = {
+    name: "trapwrightSceneTraps",
+    title: "TRAPWRIGHT.SceneTraps.Title",
+    icon: TRAP_ICON,
+    button: true,
+    onChange: () => sceneTraps?.render({ force: true })
+  };
+});
+
+Hooks.once("init", () => {
+  CONFIG.debug[MODULE_ID] ??= false;
+  game.settings.register(MODULE_ID, "stopMovement", {
+    name: "TRAPWRIGHT.Settings.StopMovement.Name",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+
+  game.settings.register(MODULE_ID, "rollMode", {
+    name: "TRAPWRIGHT.Settings.RollMode.Name",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: { ask: "TRAPWRIGHT.Settings.RollMode.Ask", auto: "TRAPWRIGHT.Settings.RollMode.Auto" },
+    default: "ask"
+  });
+  game.settings.register(MODULE_ID, "feedback", {
+    name: "TRAPWRIGHT.Settings.Feedback.Name",
+    hint: "TRAPWRIGHT.Settings.Feedback.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+  game.settings.register(MODULE_ID, "saveTimeout", {
+    name: "TRAPWRIGHT.Settings.SaveTimeout.Name",
+    scope: "world",
+    config: true,
+    type: Number,
+    range: { min: 5, max: 120, step: 5 },
+    default: 60
+  });
+
+  // module.json declares documentTypes.RegionBehavior.trap, which makes this the type "trapwright.trap".
+  CONFIG.RegionBehavior.dataModels[TRAP_TYPE] = TrapRegionBehaviorType;
+  CONFIG.RegionBehavior.typeIcons[TRAP_TYPE] = TRAP_ICON;
+});
+
+Hooks.once("ready", () => {
+  if ( game.system.id !== "dnd5e" ) return;
+  const fx = createFxDispatcher({ onError: error => console.error("Trapwright effects", error) });
+  fx.register(createSequencerProvider({
+    isActive: () => game.modules.get("sequencer")?.active === true && !!globalThis.Sequencer?.Database,
+    exists: key => globalThis.Sequencer.Database.entryExists(key),
+    sequence: () => new globalThis.Sequence()
+  }));
+  const services = {};
+  initializePresetAPI({ fx, services }).then(registry => {
+    palette = new TrapPalette(registry);
+    Hooks.callAll("trapwright.ready", game.modules.get(MODULE_ID).api);
+  }).catch(error => console.error("Trapwright preset loading", error));
+  const activeGM = () => game.users.activeGM;
+  const isActiveGM = () => activeGM()?.isSelf === true;
+  const relay = createTrapRelay({
+    socket: game.socket,
+    getUserId: () => game.user.id,
+    getActiveGMId: () => activeGM()?.id
+  });
+  const saves = createSaveRequests({
+    isActiveGM,
+    mode: () => game.settings.get(MODULE_ID, "rollMode"),
+    timeoutMs: () => game.settings.get(MODULE_ID, "saveTimeout") * 1000,
+    findOwner: actor => actor.type === "character"
+      ? game.users.find(user => user.active && !user.isGM && actor.testUserPermission(user, "OWNER"))
+      : undefined,
+    createRequest: createSaveCard,
+    rollSave: dnd5eAdapter.rollSave,
+    onError: error => console.error("Trapwright save request", error)
+  });
+  Hooks.on("createChatMessage", (message, _options, userId) => saves.accept(message, userId));
+  const controller = createTrapController({
+    isActiveGM,
+    adapter: dnd5eAdapter,
+    requestSave: saves.request,
+    revealRegion: revealTrapRegion,
+    onNotice: postTrapNotice,
+    findAreaTargets
+  });
+  const onTrapResult = async (behavior, results) => {
+    await postTrapResult(behavior, results);
+    const targets = results.filter(result => result.status === "resolved").map(result => result.token);
+    void fx.play({ behavior, trap: behavior.system, preset: palette?.registry.get(behavior.system.presetId), targets });
+    Hooks.callAll("trapwright.triggered", behavior, results);
+  };
+  // Every client plays the built-in feedback when a trap goes off.
+  Hooks.on("updateRegionBehavior", (behavior, changes) => {
+    if ( behavior.type !== TRAP_TYPE || !changes.system?.state ) return;
+    Hooks.callAll("trapwright.stateChanged", behavior, changes.system.state);
+    if ( changes.system.state !== "triggered" ) return;
+    if ( !game.settings.get(MODULE_ID, "feedback") ) return;
+    const preset = palette?.registry.get(behavior.system.presetId);
+    playTrapFeedback(behavior, { sound: preset?.sound ?? DEFAULT_SOUND });
+  });
+  sceneTraps = new SceneTraps(controller, onTrapResult, () => palette?.registry);
+  services.manage = (behavior, action) => controller.manage(behavior, action);
+  services.trigger = async ({ behavior, token }) => {
+    const outcome = await controller.trigger({ behavior, token, event: { type: "gm.trigger" } });
+    if ( outcome.accepted ) await onTrapResult(behavior, outcome.results);
+    return outcome;
+  };
+  Hooks.on("canvasReady", () => { if ( sceneTraps.rendered ) void sceneTraps.render(); });
+  Hooks.on("updateRegionBehavior", behavior => {
+    if ( sceneTraps.rendered && behavior.type === TRAP_TYPE ) void sceneTraps.render();
+  });
+  installTrapMarkers();
+  const executeTrapAction = createTrapActions({
+    isActiveGM, adapter: dnd5eAdapter, controller,
+    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome
+  });
+  Hooks.on("createChatMessage", (message, _options, userId) => {
+    handleTrapActionRequest(message, userId, executeTrapAction)
+      .catch(error => console.error("Trapwright action request", error));
+  });
+  Hooks.on("renderTokenHUD", (app, html) => renderTrapActions(app, html, sendTrapAction));
+
+  const detectNearby = createPassiveDetection({
+    isActiveGM,
+    adapter: dnd5eAdapter,
+    getOwners: actor => game.users.filter(user => !user.isGM && actor.testUserPermission(user, "OWNER")),
+    controller
+  });
+  const pendingDetection = new WeakMap();
+  Hooks.on("updateToken", (token, changes) => {
+    if ( !isActiveGM() || !["x", "y", "elevation", "level"].some(key => Object.hasOwn(changes, key)) ) return;
+
+    const pending = pendingDetection.get(token);
+    if ( pending ) {
+      Object.assign(pending, changes);
+      return;
+    }
+    const position = { ...changes };
+    pendingDetection.set(token, position);
+    queueMicrotask(() => {
+      pendingDetection.delete(token);
+      // During split moves Foundry reports the new waypoint in the hook while the
+      // token document can still expose its animation origin.
+      detectNearby(token, position).catch(error => console.error("Trapwright passive detection", error));
+    });
+  });
+  const onWallUpdate = createDoorTriggers({
+    isActiveGM, controller, onResult: onTrapResult,
+    getUser: id => game.users.get(id),
+    openState: CONST.WALL_DOOR_STATES.OPEN
+  });
+  Hooks.on("updateWall", (wall, changes, _options, userId) => {
+    onWallUpdate(wall, changes, userId).catch(error => console.error("Trapwright door trap", error));
+  });
+  setTrapEventHandler(createRegionEventHandler({
+    relay, controller, activeGM, isActiveGM,
+    combatFor: token => game.combat?.scene?.id === token.parent?.id ? game.combat : undefined,
+    stopsMovement: () => game.settings.get(MODULE_ID, "stopMovement"),
+    onResult: onTrapResult,
+    onMissed: (reason, behavior, token) => debug("missed trigger", { reason, behavior: behavior.uuid, token: token.uuid })
+  }));
+});

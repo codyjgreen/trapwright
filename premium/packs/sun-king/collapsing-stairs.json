@@ -1,0 +1,117 @@
+{
+  "id": "sun-king.collapsing-stairs",
+  "name": "Collapsing Stairs",
+  "source": "Tomb of the Sun King",
+  "severity": {
+    "nuisance": [
+      1,
+      20
+    ]
+  },
+  "trigger": {
+    "kind": "enter",
+    "who": "each",
+    "firstPerTurn": true
+  },
+  "effectArea": {
+    "mode": "trigger"
+  },
+  "save": {
+    "ability": "dex",
+    "dc": 10,
+    "onSuccess": "negate"
+  },
+  "damage": [
+    {
+      "formula": "1d10",
+      "type": "bludgeoning"
+    }
+  ],
+  "detect": {
+    "action": "search",
+    "skill": "prc",
+    "dc": 12,
+    "passive": true,
+    "range": 10
+  },
+  "disarm": {
+    "kind": "auto",
+    "hint": "Once found, the weakened steps can be stepped over or walked along the wall."
+  },
+  "reset": {
+    "kind": "never"
+  },
+  "conditions": [
+    {
+      "statusId": "prone",
+      "onFail": true
+    }
+  ],
+  "afterTrigger": {
+    "state": "spent",
+    "revealToAll": true
+  },
+  "scaling": [
+    {
+      "levels": [
+        5,
+        10
+      ],
+      "save": {
+        "dc": 12
+      },
+      "damage": [
+        {
+          "formula": "2d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 14
+      }
+    },
+    {
+      "levels": [
+        11,
+        16
+      ],
+      "save": {
+        "dc": 14
+      },
+      "damage": [
+        {
+          "formula": "4d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 16
+      }
+    },
+    {
+      "levels": [
+        17,
+        20
+      ],
+      "save": {
+        "dc": 16
+      },
+      "damage": [
+        {
+          "formula": "10d10",
+          "type": "bludgeoning"
+        }
+      ],
+      "detect": {
+        "dc": 18
+      }
+    }
+  ],
+  "defaultSize": {
+    "w": 2,
+    "h": 3
+  },
+  "text": "The stairs fold flat into a stone ramp. Everyone on them slides to the bottom and lands in a heap.",
+  "icon": "fa-solid fa-stairs",
+  "sound": "sounds/drums.wav"
+}

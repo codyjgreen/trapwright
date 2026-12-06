@@ -1,0 +1,159 @@
+/**
+ * Curated Premium effects. Each step lists Sequencer database keys in preference order: JB2A Patreon
+ * variants first, then JB2A Free. A step plays the first key that resolves; a trap with no resolvable
+ * step declines, so the free core's built-in feedback stands alone.
+ */
+export const CURATED = Object.freeze({
+  "srd.fire-casting-statue": [
+    { at: "apex", to: "coneEnd", keys: ["jb2a.breath_weapons.fire.cone.orange.02", "jb2a.breath_weapons.fire.cone.orange.01",
+      "jb2a.burning_hands.01.orange"] },
+    { at: "targets", delay: 600, keys: ["jb2a.impact.005.orange", "jb2a.impact.007.orange"], scaleToToken: 1.4 },
+    { shake: { duration: 400, strength: 6 } }
+  ],
+  "srd.poisoned-darts": [
+    { at: "origin", to: "targets", keys: ["jb2a.dart.01.throw.physical.green", "jb2a.arrow.poison.green.01"] }
+  ],
+  "srd.collapsing-roof": [
+    { at: "region", keys: ["jb2a.falling_rocks.top.2x1.grey", "jb2a.falling_rocks.top.1x1.grey"], scaleToRegion: true },
+    { at: "region", delay: 500, keys: ["jb2a.impact.ground_crack.orange.01", "jb2a.ground_cracks.orange.01"], scaleToRegion: true },
+    { shake: { duration: 800, strength: 12 } }
+  ],
+  "srd.hidden-pit": [
+    { at: "targets", keys: ["jb2a.impact.ground_crack.orange.01", "jb2a.ground_cracks.orange.01"], scaleToToken: 1.6 },
+    { shake: { duration: 300, strength: 4 } }
+  ],
+  "srd.spiked-pit": [
+    { at: "targets", keys: ["jb2a.impact.ground_crack.orange.02", "jb2a.impact.ground_crack.orange.01"], scaleToToken: 1.6 },
+    { at: "targets", delay: 300, keys: ["jb2a.ice_spikes.radial.burst.white"], scaleToToken: 1.2 },
+    { shake: { duration: 300, strength: 5 } }
+  ],
+  "srd.falling-net": [
+    { at: "targets", keys: ["jb2a.entangle.brown", "jb2a.entangle.green"], scaleToToken: 1.5, duration: 3000 }
+  ],
+  "srd.poisoned-needle": [
+    { at: "targets", keys: ["jb2a.impact.007.yellow", "jb2a.impact.006.yellow"], scaleToToken: 1 }
+  ],
+  "original.slick-floor": [
+    { at: "region", keys: ["jb2a.grease.dark_brown.loop"], scaleToRegion: true, duration: 3000 }
+  ],
+  "original.alarm-tripwire": [
+    { at: "region", keys: ["jb2a.icon.music_note.blue"], scaleToRegion: false, duration: 2500 }
+  ],
+
+  // Pack 1: Tomb of the Sun King.
+  "sun-king.sand-flood": [
+    { at: "region", keys: ["jb2a.ambient_fog.001.complete.large.white"], scaleToRegion: true, duration: 4000 },
+    { at: "region", delay: 300, keys: ["jb2a.falling_rocks.top.2x1.grey", "jb2a.falling_rocks.top.1x1.grey"], scaleToRegion: true },
+    { shake: { duration: 1200, strength: 8 } }
+  ],
+  "sun-king.scarab-urn": [
+    { at: "area", keys: ["jb2a.cloud_of_daggers.daggers.orange"], duration: 3000 },
+    { at: "targets", delay: 400, keys: ["jb2a.impact.005.orange"], scaleToToken: 1 }
+  ],
+  "sun-king.sarcophagus-lid": [
+    { at: "targets", keys: ["jb2a.impact.ground_crack.orange.01", "jb2a.ground_cracks.orange.01"], scaleToToken: 1.4 },
+    { shake: { duration: 300, strength: 6 } }
+  ],
+  "sun-king.collapsing-stairs": [
+    { at: "region", keys: ["jb2a.falling_rocks.top.2x1.grey", "jb2a.falling_rocks.top.1x1.grey"], scaleToRegion: true },
+    { shake: { duration: 600, strength: 8 } }
+  ],
+  "sun-king.mummy-dust": [
+    { at: "area", keys: ["jb2a.fog_cloud.01.white", "jb2a.ambient_fog.001.complete.large.white"], duration: 4000 },
+    { at: "targets", delay: 500, keys: ["jb2a.toll_the_dead.green.skull_smoke"], scaleToToken: 1.2 }
+  ],
+  "sun-king.cursed-gold": [
+    { at: "targets", keys: ["jb2a.icon.fear.dark_purple", "jb2a.markers.fear.dark_purple.01"], scaleToToken: 1, duration: 2500 }
+  ],
+  "sun-king.blade-pendulum": [
+    { at: "targets", keys: ["jb2a.melee_generic.slash.01.orange"], scaleToToken: 1.6 }
+  ],
+  "sun-king.false-door": [
+    { at: "targets", keys: ["jb2a.spear.melee.01.white"], scaleToToken: 1.4 },
+    { shake: { duration: 250, strength: 4 } }
+  ]
+});
+
+function coneEnd(shape) {
+  const radians = (shape.rotation ?? 0) * Math.PI / 180;
+  return { x: shape.x + shape.radius * Math.cos(radians), y: shape.y + shape.radius * Math.sin(radians) };
+}
+
+/**
+ * Turn a curated entry into concrete Sequencer calls. Pure apart from the injected sequence.
+ * @returns {number}  How many visual effects were queued.
+ */
+export function buildSequence(seq, steps, { behavior, trap, targets, exists, reducedMotion }) {
+  let queued = 0;
+  const region = behavior.region;
+  const center = region.bounds.center;
+  const tokens = targets.filter(token => token?.object);
+  for ( const step of steps ) {
+    // Screen shake is played by each client for itself (see playLocalShake), so it follows
+    // that player's reduced-motion preference rather than the GM's.
+    if ( step.shake ) continue;
+    const key = step.keys.find(candidate => exists(candidate));
+    if ( !key ) continue;
+    const shape = trap.effectArea?.shape;
+    const make = () => {
+      const effect = seq.effect().file(key);
+      if ( step.delay ) effect.delay(step.delay);
+      if ( step.duration ) effect.duration(step.duration);
+      return effect;
+    };
+    if ( step.at === "apex" ) {
+      if ( !shape || shape.type !== "cone" ) continue;
+      make().atLocation({ x: shape.x, y: shape.y }).stretchTo(coneEnd(shape));
+      queued++;
+    } else if ( step.at === "area" ) {
+      // The centre of a circular effect area, sized to it; otherwise the whole Region.
+      if ( shape?.type === "circle" ) make().atLocation({ x: shape.x, y: shape.y }).size({ width: shape.radius * 2, height: shape.radius * 2 });
+      else make().atLocation(center).size({ width: region.bounds.width, height: region.bounds.height });
+      queued++;
+    } else if ( step.at === "region" ) {
+      const effect = make().atLocation(center);
+      if ( step.scaleToRegion ) effect.size({ width: region.bounds.width, height: region.bounds.height });
+      queued++;
+    } else if ( step.at === "origin" ) {
+      for ( const token of tokens ) { make().atLocation(center).stretchTo(token.object); queued++; }
+    } else if ( step.at === "targets" ) {
+      for ( const token of tokens ) {
+        const effect = make().atLocation(token.object);
+        if ( step.scaleToToken ) effect.scaleToObject(step.scaleToToken);
+        queued++;
+      }
+    }
+  }
+  return queued;
+}
+
+/**
+ * Shake this client's screen for a trap that just went off, if its curated effect shakes, at least one
+ * of its animations is available, and this player has not asked for reduced motion.
+ * @returns {boolean}  Whether a shake was played.
+ */
+export function playLocalShake(presetId, { exists, sequence, reducedMotion, curated = CURATED }) {
+  const steps = curated[presetId];
+  const shake = steps?.find(step => step.shake)?.shake;
+  if ( !shake || reducedMotion ) return false;
+  if ( !steps.some(step => step.keys?.some(key => exists(key))) ) return false;
+  void sequence().canvasPan().shake({ ...shake, rotation: false }).play({ local: true });
+  return true;
+}
+
+export function createCuratedProvider({ isActive, exists, sequence, reducedMotion = () => false, curated = CURATED, extra = () => ({}) }) {
+  return {
+    id: "trapwright-premium.curated",
+    priority: 10,
+    available: isActive,
+    async play({ behavior, trap, targets = [] }) {
+      const steps = extra()[trap.presetId] ?? curated[trap.presetId];
+      if ( !steps ) return false;
+      const seq = sequence();
+      const queued = buildSequence(seq, steps, { behavior, trap, targets, exists, reducedMotion: reducedMotion() });
+      if ( !queued ) return false;
+      await seq.play();
+      return true;
+    }
+  };
+}
