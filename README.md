@@ -30,18 +30,22 @@ set off, and handles the saving throws, damage and conditions for you.
   hide, reset, edit and set off.
 - **Trap editor:** change any rule on a placed trap, or restore its preset.
 - **Feedback:** a short sound and flash when a trap goes off. With **Sequencer** and **JB2A** (free or Patreon)
-  enabled, starter traps also play an animation. Without them, traps work the same with the built-in feedback.
+  enabled, starter traps also play an animation, starting the moment the trap goes off. Without them, traps work the
+  same with the built-in feedback (the GM is told once why there is no animation).
+- **Clear for the GM:** each firing posts a GM-only card with every creature caught, saves and damage; it says when
+  nobody was caught and when a one-shot trap is now spent (reset it from Scene Traps to use it again).
 
 **Trapwright Premium** (the `premium/` folder, for now) is a separate add-on that adds monthly trap packs, curated effects, puzzle plates,
-constellation floors, trapped chests, chained traps, a trap generator and Touch Deck buttons.
+constellation floors, trapped chests, chained traps, a trap generator, Touch Deck buttons and optional FX Master
+particles in the trap area.
 
 ## Settings
 
 | Setting | Scope | Default | What it does |
 |---|---|---|---|
 | Trap saving throws | World | Ask the player | Ask the owning player to roll, or let the GM roll automatically |
-| Seconds to wait for a player's saving throw | World | 60 | After this, the GM's client rolls for them |
 | Stop movement when a trap fires | World | Off | Stop the token at the trap instead of letting it finish its move |
+| Seconds to wait for a player's saving throw | World | 60 | The GM sees "waiting for …" meanwhile; after this, the GM's client rolls |
 | Teleporting sets off traps | World | Off | Off: tokens that teleport (Displace or Blink movement, or a teleport Region) skip floor traps, like a *misty step*. On: they set them off like walking |
 | Trap sound and flash | Client | On | Built-in feedback. The flash is skipped when the system asks for reduced motion |
 
@@ -59,7 +63,8 @@ constellation floors, trapped chests, chained traps, a trap generator and Touch 
 | `setState(trapOrUuid, "arm" \| "disarm" \| "reveal" \| "hide" \| "reset")` | Change a trap's state (active GM) |
 | `registerFxProvider({ id, priority, available(), play(context) })` | Add an effects player |
 
-Hooks: `trapwright.ready(api)`, `trapwright.triggered(behavior, results)`, `trapwright.stateChanged(behavior, state)`,
+Hooks: `trapwright.ready(api)`, `trapwright.fired(behavior, targets)` (active GM, as the trap goes off, before saves),
+`trapwright.triggered(behavior, results)` (after saves and damage), `trapwright.stateChanged(behavior, state)`,
 `trapwright.feedback(behavior, options)` (every client, before the built-in sound and flash; set `options.sound = null`
 after playing your own sound).
 
@@ -75,6 +80,20 @@ after playing your own sound).
   Darts uses an arrow.
 - Door traps fire when a player opens a door; doors opened by the GM do not set them off.
 - A "first creature" trap fires once when a group moves onto it together; the other tokens walk through.
+
+## A trap didn't go off?
+
+- **It already fired.** Most traps fire once, then stay *spent* (grey marker; the result card says so). Reset it from
+  the Scene Traps panel. Darts, the statue and Slick Floor rearm by themselves on the next combat turn, but not
+  outside combat.
+- **It is an "interact" trap** (Sarcophagus Lid, Cursed Gold, False Door, Poisoned Needle): walking over it does
+  nothing. Stand next to it and press **Interact** on the Token HUD.
+- **The token started inside it.** Traps go off when a token *enters*. Move out and back in.
+- **The token teleported** (Displace/Blink movement or a teleport Region) and *Teleporting sets off traps* is off.
+- **It is waiting for a save.** The GM sees "Trap sprung: waiting for …"; damage is applied when the player rolls,
+  or when the wait runs out and the GM's client rolls.
+- **No animation:** Sequencer and JB2A (Free or Patreon) must be enabled in the world. The GM is told once per session
+  if they are not.
 
 ## Development
 

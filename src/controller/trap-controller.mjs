@@ -7,7 +7,7 @@ import { rearmForTurn, transitionTrap } from "../core/state-machine.mjs";
  * supply inputs here. The first persisted write reserves the trap before rolling.
  */
 export function createTrapController({
-  isActiveGM, adapter, requestSave, revealRegion, onNotice, findAreaTargets, onError = console.error
+  isActiveGM, adapter, requestSave, revealRegion, onNotice, findAreaTargets, onFired, onError = console.error
 }) {
   const pending = new Set();
 
@@ -136,6 +136,8 @@ export function createTrapController({
         // longer than the movement timeout.
         onAccepted?.(stopMovement ? "stop" : "resume");
         const uniqueTargets = [...new Map(targets.map(target => [target.uuid, target])).values()];
+        // Animations start as the trap goes off, not after every player has rolled their save.
+        try { onFired?.(behavior, fired, uniqueTargets); } catch ( error ) { onError(error); }
         const attacks = new Map();
         if ( fired.attack?.enabled ) {
           for ( const target of uniqueTargets ) {

@@ -34,8 +34,17 @@ export function postTrapResult(behavior, results) {
     if ( damageCancelled ) details.push(game.i18n.localize(`${PREFIX}.DamageCancelled`));
     return `<li><strong>${escapeHTML(token.name)}</strong> — ${escapeHTML(details.join(" · "))}</li>`;
   });
+  const body = rows.length ? `<ul>${rows.join("")}</ul>` : `<p>${escapeHTML(game.i18n.localize(`${PREFIX}.NoTargets`))}</p>`;
+  // A trap that will not rearm by itself says so, so a second walk-over that does nothing is not a surprise.
+  const { state, reset, fires } = behavior.system ?? {};
+  const outOfCharges = reset?.maxFires > 0 && fires >= reset.maxFires;
+  let note = "";
+  if ( state === "spent" ) {
+    const key = reset?.kind === "nextTurn" && !outOfCharges ? "RearmsNextTurn" : "Spent";
+    note = `<p><em>${escapeHTML(game.i18n.localize(`${PREFIX}.${key}`))}</em></p>`;
+  }
   return ChatMessage.implementation.create({
-    content: `<h3>${name}</h3><ul>${rows.join("")}</ul>`,
+    content: `<h3>${name}</h3>${body}${note}`,
     whisper: ChatMessage.implementation.getWhisperRecipients("GM").map(user => user.id)
   });
 }

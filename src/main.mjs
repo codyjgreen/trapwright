@@ -107,6 +107,15 @@ Hooks.once("ready", () => {
     sequence: () => new globalThis.Sequence()
   }));
   const services = {};
+  // Tell the GM once per session when traps cannot animate in this world.
+  let warnedFx = false;
+  const warnIfNoAnimations = () => {
+    if ( warnedFx || !game.user.isGM ) return;
+    warnedFx = true;
+    const sequencer = game.modules.get("sequencer")?.active;
+    const jb2a = ["JB2A_DnD5e", "jb2a_patreon"].some(id => game.modules.get(id)?.active);
+    if ( !sequencer || !jb2a ) ui.notifications.info(game.i18n.localize("TRAPWRIGHT.Notify.NoAnimations"));
+  };
   initializePresetAPI({ fx, services }).then(registry => {
     palette = new TrapPalette(registry);
     Hooks.callAll("trapwright.ready", game.modules.get(MODULE_ID).api);
@@ -125,7 +134,11 @@ Hooks.once("ready", () => {
     findOwner: actor => actor.type === "character"
       ? game.users.find(user => user.active && !user.isGM && actor.testUserPermission(user, "OWNER"))
       : undefined,
-    createRequest: createSaveCard,
+    createRequest: (actor, owner, ability, dc) => {
+      // The GM sees why the trap has not finished yet.
+      ui.notifications.info(game.i18n.format("TRAPWRIGHT.Notify.WaitingSave", { actor: actor.name, user: owner.name }));
+      return createSaveCard(actor, owner, ability, dc);
+    },
     rollSave: dnd5eAdapter.rollSave,
     onError: error => console.error("Trapwright save request", error)
   });
@@ -136,12 +149,15 @@ Hooks.once("ready", () => {
     requestSave: saves.request,
     revealRegion: revealTrapRegion,
     onNotice: postTrapNotice,
-    findAreaTargets
+    findAreaTargets,
+    onFired: (behavior, trap, targets) => {
+      warnIfNoAnimations();
+      void fx.play({ behavior, trap, preset: palette?.registry.get(trap.presetId), targets });
+      Hooks.callAll("trapwright.fired", behavior, targets);
+    }
   });
   const onTrapResult = async (behavior, results) => {
     await postTrapResult(behavior, results);
-    const targets = results.filter(result => result.status === "resolved").map(result => result.token);
-    void fx.play({ behavior, trap: behavior.system, preset: palette?.registry.get(behavior.system.presetId), targets });
     Hooks.callAll("trapwright.triggered", behavior, results);
   };
   // Every client plays the built-in feedback when a trap goes off.

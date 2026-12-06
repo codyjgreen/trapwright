@@ -79,6 +79,13 @@ function coneEnd(shape) {
   return { x: shape.x + shape.radius * Math.cos(radians), y: shape.y + shape.radius * Math.sin(radians) };
 }
 
+/** A point two grid squares west of the trap, level with the target, for thrown and fired effects. */
+export function launchPoint(region, token) {
+  const grid = region.parent?.grid?.size ?? globalThis.canvas?.grid?.size ?? 100;
+  const target = token.object?.center ?? token.getCenterPoint?.() ?? region.bounds.center;
+  return { x: region.bounds.x - 2 * grid, y: target.y };
+}
+
 /**
  * Turn a curated entry into concrete Sequencer calls. Pure apart from the injected sequence.
  * @returns {number}  How many visual effects were queued.
@@ -115,7 +122,9 @@ export function buildSequence(seq, steps, { behavior, trap, targets, exists, red
       if ( step.scaleToRegion ) effect.size({ width: region.bounds.width, height: region.bounds.height });
       queued++;
     } else if ( step.at === "origin" ) {
-      for ( const token of tokens ) { make().atLocation(center).stretchTo(token.object); queued++; }
+      // Darts are fired from the wall beside the trap, so the flight is visible even when the target
+      // stands in the middle of the trap.
+      for ( const token of tokens ) { make().atLocation(launchPoint(region, token)).stretchTo(token.object); queued++; }
     } else if ( step.at === "targets" ) {
       for ( const token of tokens ) {
         const effect = make().atLocation(token.object);

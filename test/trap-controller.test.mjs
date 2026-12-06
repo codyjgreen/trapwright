@@ -236,3 +236,21 @@ test("a first-creature trap fires once when a group enters together", async () =
   const later = await s.controller.trigger({ ...s.request, token: tokens[1], event: { ...s.request.event, turnKey: "1.1" } });
   assert.equal(later.accepted, false);
 });
+
+test("animations are started as the trap goes off, before the save is answered", async () => {
+  let answer;
+  const fired = [];
+  const s = scenario({ requestSave: () => new Promise(resolve => { answer = resolve; }) });
+  s.controller = createTrapController({
+    isActiveGM: () => true,
+    adapter: { rollFormula: async () => 4, async applyDamage() {}, async applyCondition() {} },
+    requestSave: () => new Promise(resolve => { answer = resolve; }),
+    onFired: (behavior, trap, targets) => fired.push([behavior.uuid, trap.state, targets.map(t => t.uuid)]),
+    onError: error => s.errors.push(error)
+  });
+  const run = s.controller.trigger(s.request);
+  await new Promise(resolve => setTimeout(resolve, 5));
+  assert.deepEqual(fired, [[s.request.behavior.uuid, "triggered", [s.request.token.uuid]]], "played before the save");
+  answer(15);
+  assert.equal((await run).results[0].status, "resolved");
+});

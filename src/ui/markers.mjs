@@ -67,6 +67,8 @@ export function installTrapMarkers() {
     }
     const point = region.bounds.center;
     marker.position.set(point.x, point.y);
+    // Drawn at 22 px for a 100 px grid; scale with the grid so markers stay readable on 150-300 px maps.
+    marker.scale.set(Math.max(1, (canvas.grid?.size ?? 100) / 100));
     const inactive = state === TRAP_STATES.SPENT || state === TRAP_STATES.DISARMED;
     marker.alpha = state === TRAP_STATES.HIDDEN ? 0.45 : 1;
     marker.clear();

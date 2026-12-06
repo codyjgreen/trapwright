@@ -63,5 +63,7 @@
   "TRAPWRIGHT_PREMIUM.Chest.NoGM": "A GM must be connected to open a chest.",
   "TRAPWRIGHT_PREMIUM.Chest.Requested": "{name} tries to open a chest.",
   "TRAPWRIGHT_PREMIUM.Chest.Outcome.opened": "{name} opens the chest.",
-  "TRAPWRIGHT_PREMIUM.Chest.Outcome.triggered": "{name} opens the chest and sets off a trap!"
+  "TRAPWRIGHT_PREMIUM.Chest.Outcome.triggered": "{name} opens the chest and sets off a trap!",
+  "TRAPWRIGHT_PREMIUM.Settings.FxMaster.Name": "FX Master particles",
+  "TRAPWRIGHT_PREMIUM.Settings.FxMaster.Hint": "When FX Master is active, some traps add particles in their area for a few seconds: dust for collapses and pits, embers for the fire statue, green fog for mummy dust, crawling bugs for the scarab urn."
 }

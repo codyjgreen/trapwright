@@ -1,6 +1,21 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.1 — Test build
+
+Fixes from hands-on testing:
+- **Fire-Casting Statue and other shape traps always catch the creature that set them off.** Before, a token that
+  stepped onto the statue's plate outside its cone was not hit at all: the trap "went off" with no save and no damage.
+- **Animations start the moment a trap goes off**, not after every player has rolled their save.
+- Poisoned Darts now fly in from two squares beside the trap, so the throw is visible when the target stands in the
+  middle of it.
+- The GM gets a short notice while a trap waits for a player's saving throw ("Trap sprung: waiting for …").
+- The result card says "No creatures were caught." when nobody was in the area, and tells the GM when a trap is
+  spent and needs a reset from the Scene Traps panel before it can go off again.
+- Trap markers on the GM's map scale with the grid, so they stay visible on 150–300 px grids.
+- If Sequencer or JB2A is not enabled in the world, the GM is told once per session why traps are not animating.
+- New `trapwright.fired(behavior, targets)` hook, called on the active GM as a trap goes off.
+
+## 0.1.0
 - New **Interact** button on the Token HUD. A player standing next to an "interact" trap (a sarcophagus lid, a cursed
   idol) sets it off; with nothing there the reply is just "Nothing happens."
 - Search, Study and Disarm replies now show the player their own roll ("You rolled Perception 14."). Search always

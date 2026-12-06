@@ -5,6 +5,7 @@
 import { MAX_CHAIN_DEPTH, dueSteps, normalizeLinks, planChain } from "./chains.mjs";
 import { createCuratedProvider, playLocalShake, playLocalSound } from "./fx-curated.mjs";
 import { createChestHandler } from "./chests.mjs";
+import { createFxMasterPlayer, FXMASTER_TYPE, removeLeftoverParticles } from "./fxmaster.mjs";
 import { handleOpenRequest, openChestDialog, placeChest, renderChestButton } from "./chests-ui.mjs";
 import { openConstellation } from "./constellation-ui.mjs";
 import { openGenerator } from "./generator-ui.mjs";
@@ -15,11 +16,28 @@ const TRAP_TYPE = "trapwright.trap";
 const isActiveGM = () => game.users.activeGM?.isSelf === true;
 
 Hooks.once("init", () => {
+  game.settings.register(MODULE_ID, "fxmaster", {
+    name: "TRAPWRIGHT_PREMIUM.Settings.FxMaster.Name",
+    hint: "TRAPWRIGHT_PREMIUM.Settings.FxMaster.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
   CONFIG.RegionBehavior.dataModels[PUZZLE_TYPE] = PuzzlePlateBehaviorType;
   CONFIG.RegionBehavior.typeIcons[PUZZLE_TYPE] = "fa-solid fa-puzzle-piece";
 });
 
 Hooks.once("trapwright.ready", api => {
+  // FX Master particles in the trap area, added on the active GM as the trap goes off.
+  const fxmasterActive = () => game.modules.get("fxmaster")?.active === true
+    && !!CONFIG.RegionBehavior.dataModels[FXMASTER_TYPE] && game.settings.get(MODULE_ID, "fxmaster");
+  const playParticles = createFxMasterPlayer({ isActive: fxmasterActive, onError: error => console.error("Trapwright Premium FX Master", error) });
+  Hooks.on("trapwright.fired", behavior => { if ( isActiveGM() ) void playParticles(behavior); });
+  if ( isActiveGM() && fxmasterActive() ) {
+    removeLeftoverParticles(game.scenes).catch(error => console.error("Trapwright Premium FX Master", error));
+  }
+
   registerPacks(api).catch(error => console.error("Trapwright Premium packs", error));
 
   const sequencerActive = () => game.modules.get("sequencer")?.active === true && !!globalThis.Sequencer?.Database;

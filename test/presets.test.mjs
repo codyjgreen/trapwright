@@ -103,7 +103,13 @@ test("area traps find everyone inside the trap or its effect shape", () => {
   sceneWith([approaching, inside]);
   plate.region.parent = approaching.parent;
   assert.deepEqual(findAreaTargets(plate, approaching).map(t => t.name), ["approaching", "inside"],
-    "a mover paused at the edge is tested where it enters");
+    "a mover paused at the edge is caught");
+  // The statue's cone points away from where the mover stepped on: the mover is still caught.
+  const behind = token("behind", -500, -500);
+  sceneWith([behind, inside]);
+  const statue = { region: { ...region, parent: behind.parent }, system: { effectArea: { mode: "shape",
+    shape: { type: "cone", x: 0, y: 0, radius: 200, angle: 53, rotation: 0 } } } };
+  assert.deepEqual(findAreaTargets(statue, behind).map(t => t.name), ["behind"], "the creature on the plate is always caught");
   far.level = "upper";
   cone.system.effectArea.shape.radius = 5000;
   assert.ok(!findAreaTargets(cone, mover).includes(far), "other levels are excluded");

@@ -43,10 +43,15 @@ export function createSequencerProvider({ isActive, exists, sequence, effects = 
         if ( !shape ) return false;
         seq.effect().file(key).atLocation({ x: shape.x, y: shape.y }).stretchTo(endOfCone(shape));
       } else {
-        const origin = behavior.region.bounds.center;
+        const region = behavior.region;
+        const grid = region.parent?.grid?.size ?? 100;
         const hit = targets.filter(token => token?.object);
         if ( !hit.length ) return false;
-        for ( const token of hit ) seq.effect().file(key).atLocation(origin).stretchTo(token.object);
+        // Fired from two squares beside the trap, so the flight is visible when the target stands in its middle.
+        for ( const token of hit ) {
+          const origin = { x: region.bounds.x - 2 * grid, y: token.object.center?.y ?? region.bounds.center.y };
+          seq.effect().file(key).atLocation(origin).stretchTo(token.object);
+        }
       }
       await seq.play();
       return true;

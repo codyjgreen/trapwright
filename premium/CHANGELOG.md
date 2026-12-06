@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.1 (test build)
+
+- **FX Master particles** (optional, world setting, on by default): with FX Master active, traps add particles in
+  their area for 8 seconds alongside the JB2A animation: embers for the fire statue, dust for collapses, pits and
+  sand, green fog for mummy dust, crawling bugs for the scarab urn. They are removed automatically.
+- Curated darts fly in from beside the trap instead of from its centre, so the throw is visible.
+- Curated animations now start as the trap goes off instead of after the saving throws.
+
+## 0.1.0
 
 - Puzzle plates and constellation tiles stepped on at the same moment are handled one after the other, so two
   players reaching their plates together no longer read the same progress and reset the puzzle.
