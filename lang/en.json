@@ -370,5 +370,13 @@
   "TRAPWRIGHT.Sighting.Done.finder": "Shown to {names}.",
   "TRAPWRIGHT.Sighting.Done.all": "Shown to everyone.",
   "TRAPWRIGHT.Sighting.Done.keep": "Kept hidden. The players don't know.",
-  "TRAPWRIGHT.Sighting.Gone": "That trap can't be shown now: it was removed, has gone off, or was disarmed."
+  "TRAPWRIGHT.Sighting.Gone": "That trap can't be shown now: it was removed, has gone off, or was disarmed.",
+  "TRAPWRIGHT.Chat.SaveLine": "{ability} save {total} vs DC {dc}: {outcome}",
+  "TRAPWRIGHT.Chat.SaveSuccess": "success",
+  "TRAPWRIGHT.Chat.SaveFailure": "failure",
+  "TRAPWRIGHT.Chat.Takes": "takes {amount} before resistances",
+  "TRAPWRIGHT.Chat.NoDamage": "no damage",
+  "TRAPWRIGHT.Chat.Apply": "Apply",
+  "TRAPWRIGHT.Chat.ApplyAll": "Apply to all",
+  "TRAPWRIGHT.Chat.Applied": "Applied"
 }

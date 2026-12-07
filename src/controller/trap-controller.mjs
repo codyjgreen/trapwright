@@ -8,7 +8,7 @@ import { rearmForTurn, transitionTrap } from "../core/state-machine.mjs";
  */
 export function createTrapController({
   isActiveGM, adapter, requestSave, revealRegion, onNotice, onSighting, findAreaTargets, onFired,
-  noticeMode = () => "finder", onError = console.error
+  noticeMode = () => "finder", damageMode = () => "auto", onError = console.error
 }) {
   const pending = new Set();
   // Tokens that walked into a trap that is already resolving (several creatures entering at once).
@@ -151,15 +151,22 @@ export function createTrapController({
       roll: (formula, options) => adapter.rollFormula(formula, actor, options)
     });
     if ( !isActiveGM() ) return { token, status: "cancelled" };
-    const applied = await adapter.applyDamage(actor, effect.parts, { multiplier: effect.multiplier });
-    for ( const condition of effect.conditions ) {
-      if ( !isActiveGM() ) return { token, status: "cancelled" };
+    // "GM applies": the damage is rolled and shown on the card; nothing changes until the GM presses Apply.
+    if ( damageMode() === "gm" ) return { token, status: "resolved", saveTotal, effect, attack, pending: true };
+    const outcome = await applyEffect(actor, effect);
+    if ( !outcome ) return { token, status: "cancelled" };
+    return { token, status: "resolved", saveTotal, effect, attack, damageCancelled: outcome.damageCancelled };
+  }
+
+  /** Apply one target's rolled damage and conditions. Only the active GM writes. */
+  async function applyEffect(actor, effect) {
+    if ( !isActiveGM() || !actor || !effect ) return false;
+    const applied = await adapter.applyDamage(actor, effect.parts ?? [], { multiplier: effect.multiplier ?? 1 });
+    for ( const condition of effect.conditions ?? [] ) {
+      if ( !isActiveGM() ) return false;
       await adapter.applyCondition(actor, condition.statusId, true, condition.duration);
     }
-    return {
-      token, status: "resolved", saveTotal, effect, attack,
-      damageCancelled: applied === false
-    };
+    return { damageCancelled: applied === false };
   }
 
   /**
@@ -250,5 +257,5 @@ export function createTrapController({
     }
   }
 
-  return { trigger, notice, manage, show, addTarget };
+  return { trigger, notice, manage, show, applyEffect, addTarget };
 }

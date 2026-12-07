@@ -31,7 +31,7 @@ import { dnd5eAdapter } from "./systems/dnd5e.mjs";
 import { setTrapEventHandler, TrapRegionBehaviorType } from "./region/trap-behavior.mjs";
 
 import {
-  confirmItemDisarm, createSaveCard, postTrapActionOutcome, postTrapNotice, postTrapResult, postTrapSighting, renderSighting
+  confirmItemDisarm, createSaveCard, postTrapActionOutcome, postTrapNotice, postTrapResult, postTrapSighting, renderDamageCard, renderSighting
 } from "./ui/chat-cards.mjs";
 
 let sceneTraps;
@@ -199,6 +199,7 @@ Hooks.once("ready", () => {
     onNotice: postTrapNotice,
     onSighting: postTrapSighting,
     noticeMode: () => game.settings.get(MODULE_ID, "noticeMode"),
+    damageMode: () => game.settings.get(MODULE_ID, "damageMode"),
     findAreaTargets,
     onFired: (behavior, trap, targets) => {
       warnIfNoAnimations();
@@ -287,6 +288,20 @@ Hooks.once("ready", () => {
     confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome, onResult: onTrapResult, canSee, canTriggerToken,
     noticeMode: () => game.settings.get(MODULE_ID, "noticeMode")
   });
+  // "GM applies": damage and conditions go on when the GM presses Apply on the result card.
+  Hooks.on("renderChatMessageHTML", (message, html) => renderDamageCard(message, html, async (targets, indexes) => {
+    if ( !isActiveGM() ) {
+      ui.notifications.warn(game.i18n.localize("TRAPWRIGHT.SceneTraps.ActiveGM"));
+      return [];
+    }
+    const done = [];
+    for ( const index of indexes ) {
+      const target = targets[index];
+      const actor = target && fromUuidSync(target.actor);
+      if ( actor && await controller.applyEffect(actor, target.effect) ) done.push(index);
+    }
+    return done;
+  }));
   // "Ask me first": the GM answers a sighting from its chat card.
   Hooks.on("renderChatMessageHTML", (message, html) => renderSighting(message, html, async (data, choice) => {
     if ( choice === "keep" ) return true;

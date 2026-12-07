@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createTrapController } from "../src/controller/trap-controller.mjs";
 
-function scenario({ active = () => true, requestSave = async () => 10, roll = async () => 6 } = {}) {
+function scenario({ active = () => true, requestSave = async () => 10, roll = async () => 6, damageMode } = {}) {
   const trap = {
     state: "hidden",
     fires: 0,
@@ -36,6 +36,7 @@ function scenario({ active = () => true, requestSave = async () => 10, roll = as
       async applyCondition(...args) { applied.push(args); }
     },
     requestSave,
+    damageMode,
     onError: error => errors.push(error)
   });
   return { actor, applied, controller, errors, trap, writes, request: {
@@ -296,4 +297,36 @@ test("a trap that only hits its triggerer ignores extra targets", async () => {
   const { results } = await s.controller.trigger({ ...s.request, extraTargets: [b] });
   assert.deepEqual(asked, [undefined], "only the triggerer is asked");
   assert.deepEqual(results.map(r => r.token.uuid), [s.request.token.uuid]);
+});
+
+test("With 'GM applies', damage and conditions wait for the GM's Apply", async () => {
+  const { actor, applied, controller, request } = scenario({ damageMode: () => "gm", requestSave: async () => 10 });
+  const outcome = await controller.trigger(request);
+  const [result] = outcome.results;
+  assert.equal(result.status, "resolved");
+  assert.equal(result.pending, true, "the card offers an Apply button");
+  assert.deepEqual(result.effect.parts, [{ value: 6, type: "bludgeoning" }], "the damage is already rolled");
+  assert.deepEqual(applied, [], "nothing has changed on the character yet");
+
+  assert.deepEqual(await controller.applyEffect(actor, result.effect), { damageCancelled: false });
+  assert.deepEqual(applied.map(call => call.slice(0, 2)), [
+    [actor, [{ value: 6, type: "bludgeoning" }]],
+    [actor, "prone"]
+  ]);
+});
+
+test("Apply does nothing on a client that is not the active GM", async () => {
+  let active = true;
+  const { actor, applied, controller, request } = scenario({ damageMode: () => "gm", active: () => active });
+  const { results: [result] } = await controller.trigger(request);
+  active = false;
+  assert.equal(await controller.applyEffect(actor, result.effect), false);
+  assert.deepEqual(applied, []);
+});
+
+test("Automatic damage is unchanged: applied as soon as the save is in", async () => {
+  const { applied, controller, request } = scenario({ damageMode: () => "auto" });
+  const { results: [result] } = await controller.trigger(request);
+  assert.equal(result.pending, undefined);
+  assert.equal(applied.length, 2);
 });

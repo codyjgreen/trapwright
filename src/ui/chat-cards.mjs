@@ -14,27 +14,62 @@ export function createSaveCard(actor, owner, ability, dc) {
   });
 }
 
+export const DAMAGE_FLAG = "damage";
+
+const statusName = id => {
+  const status = CONFIG.statusEffects?.find(effect => effect.id === id);
+  return status ? game.i18n.localize(status.name ?? status.label ?? id) : id;
+};
+
+/** One line per creature: how the attack and save went, and what it takes. */
+function describeResult(trap, { status, saveTotal, effect, attack, damageCancelled }) {
+  const details = [];
+  if ( status !== "resolved" ) details.push(game.i18n.localize(`${PREFIX}.Status.${status}`));
+  if ( attack ) {
+    const outcome = attack.critical ? "Critical" : attack.hit ? "Hit" : "Miss";
+    details.push(game.i18n.format(`${PREFIX}.Attack`, {
+      total: attack.total, ac: attack.ac ?? "?", outcome: game.i18n.localize(`${PREFIX}.Attack${outcome}`)
+    }));
+  }
+  if ( Number.isFinite(saveTotal) && trap?.save?.ability ) {
+    const ability = CONFIG.DND5E?.abilities?.[trap.save.ability]?.label ?? trap.save.ability;
+    const passed = saveTotal >= trap.save.dc;
+    details.push(game.i18n.format(`${PREFIX}.SaveLine`, {
+      ability, total: saveTotal, dc: trap.save.dc,
+      outcome: game.i18n.localize(`${PREFIX}.${passed ? "SaveSuccess" : "SaveFailure"}`)
+    }));
+  }
+  if ( effect?.parts.length && effect.multiplier > 0 ) {
+    const amount = effect.parts.map(({ value, type }) => `${Math.floor(value * effect.multiplier)} ${type ?? ""}`.trim()).join(" + ");
+    details.push(game.i18n.format(`${PREFIX}.Takes`, { amount }));
+  } else if ( status === "resolved" && effect ) {
+    details.push(game.i18n.localize(`${PREFIX}.NoDamage`));
+  }
+  if ( effect?.conditions?.length ) details.push(effect.conditions.map(c => statusName(c.statusId)).join(", "));
+  if ( damageCancelled ) details.push(game.i18n.localize(`${PREFIX}.DamageCancelled`));
+  return details.join(" · ");
+}
+
 /** Whisper outcome details so hidden trap names and rolls do not appear in public chat. */
 export function postTrapResult(behavior, results) {
   const { escapeHTML } = foundry.utils;
   const name = escapeHTML(behavior.name);
-  const rows = results.map(({ token, status, saveTotal, effect, attack, damageCancelled }) => {
-    const details = [game.i18n.localize(`${PREFIX}.Status.${status}`)];
-    if ( attack ) {
-      const outcome = attack.critical ? "Critical" : attack.hit ? "Hit" : "Miss";
-      details.push(game.i18n.format(`${PREFIX}.Attack`, {
-        total: attack.total, ac: attack.ac ?? "?", outcome: game.i18n.localize(`${PREFIX}.Attack${outcome}`)
-      }));
+  const trap = behavior.system;
+  const targets = [];
+  const rows = results.map(result => {
+    const details = escapeHTML(describeResult(trap, result));
+    let apply = "";
+    if ( result.pending && result.token?.actor ) {
+      const index = targets.length;
+      targets.push({ actor: result.token.actor.uuid, name: result.token.name, effect: result.effect, applied: false });
+      apply = `<button type="button" class="trapwright-apply" data-trapwright-apply="${index}">${escapeHTML(game.i18n.localize(`${PREFIX}.Apply`))}</button>`;
     }
-    if ( Number.isFinite(saveTotal) ) details.push(game.i18n.format(`${PREFIX}.SaveTotal`, { total: saveTotal }));
-    if ( effect?.parts.length ) {
-      const rolled = effect.parts.map(({ value, type }) => [value, type].filter(Boolean).join(" ")).join(", ");
-      details.push(game.i18n.format(`${PREFIX}.RolledDamage`, { rolled, multiplier: effect.multiplier }));
-    }
-    if ( damageCancelled ) details.push(game.i18n.localize(`${PREFIX}.DamageCancelled`));
-    return `<li><strong>${escapeHTML(token.name)}</strong> — ${escapeHTML(details.join(" · "))}</li>`;
+    return `<li><span><strong>${escapeHTML(result.token.name)}</strong> — ${details}</span>${apply}</li>`;
   });
-  const body = rows.length ? `<ul>${rows.join("")}</ul>` : `<p>${escapeHTML(game.i18n.localize(`${PREFIX}.NoTargets`))}</p>`;
+  const body = rows.length ? `<ul class="trapwright-results">${rows.join("")}</ul>` : `<p>${escapeHTML(game.i18n.localize(`${PREFIX}.NoTargets`))}</p>`;
+  const applyAll = targets.length > 1
+    ? `<button type="button" class="trapwright-apply-all" data-trapwright-apply="all"><i class="fa-solid fa-heart-crack" inert></i> ${escapeHTML(game.i18n.localize(`${PREFIX}.ApplyAll`))}</button>`
+    : "";
   // A trap that will not rearm by itself says so, so a second walk-over that does nothing is not a surprise.
   const { state, reset, fires } = behavior.system ?? {};
   const outOfCharges = reset?.maxFires > 0 && fires >= reset.maxFires;
@@ -44,8 +79,48 @@ export function postTrapResult(behavior, results) {
     note = `<p><em>${escapeHTML(game.i18n.localize(`${PREFIX}.${key}`))}</em></p>`;
   }
   return ChatMessage.implementation.create({
-    content: `<h3>${name}</h3>${body}${note}`,
-    whisper: ChatMessage.implementation.getWhisperRecipients("GM").map(user => user.id)
+    content: `<div class="trapwright-result"><h3>${name}</h3>${body}${applyAll}${note}</div>`,
+    whisper: ChatMessage.implementation.getWhisperRecipients("GM").map(user => user.id),
+    flags: targets.length ? { trapwright: { [DAMAGE_FLAG]: { targets } } } : {}
+  });
+}
+
+/** Wire the Apply buttons for GMs, and mark targets whose damage was applied. */
+export function renderDamageCard(message, html, apply) {
+  const data = message.getFlag("trapwright", DAMAGE_FLAG);
+  if ( !data?.targets?.length ) return;
+  const label = game.i18n.localize(`${PREFIX}.Applied`);
+  data.targets.forEach((target, index) => {
+    if ( !target.applied ) return;
+    const button = html.querySelector(`[data-trapwright-apply="${index}"]`);
+    if ( !button ) return;
+    const tag = document.createElement("span");
+    tag.className = "trapwright-applied";
+    tag.textContent = label;
+    button.replaceWith(tag);
+  });
+  if ( data.targets.every(target => target.applied) ) html.querySelector(".trapwright-apply-all")?.remove();
+  if ( !game.user.isGM ) {
+    for ( const button of html.querySelectorAll("[data-trapwright-apply]") ) button.remove();
+    return;
+  }
+  html.querySelector(".trapwright-result")?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-trapwright-apply]");
+    if ( !button ) return;
+    const which = button.dataset.trapwrightApply;
+    const indexes = which === "all" ? data.targets.map((target, index) => (target.applied ? -1 : index)).filter(i => i >= 0)
+      : [Number(which)];
+    button.disabled = true;
+    try {
+      const done = await apply(data.targets, indexes);
+      if ( done.length ) {
+        await message.update({ [`flags.trapwright.${DAMAGE_FLAG}.targets`]: data.targets.map((target, index) =>
+          (done.includes(index) ? { ...target, applied: true } : target)) });
+      } else button.disabled = false;
+    } catch ( error ) {
+      console.error("Trapwright apply damage", error);
+      button.disabled = false;
+    }
   });
 }
 

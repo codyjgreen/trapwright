@@ -17,6 +17,10 @@
   and a Search gets the same reply whether or not it found something. The GM is asked once per player and trap,
   and again after hiding the trap. *Show it to whoever spotted it* is how 0.1.x worked; *Show it to everyone*
   reveals the trap to all players at the first sighting.
+- **You approve trap damage.** New world setting **Trap damage**. *GM applies* (the new default): the trap still rolls
+  everything once, after all the saves are in, but the result card now shows one line per creature ("Dexterity save 8
+  vs DC 13: failure · takes 9 bludgeoning before resistances · Prone") with an **Apply** button, plus **Apply to all**.
+  Nothing changes on a character sheet until you press it. *Automatic* is how 0.1.x worked.
 
 ## 0.1.2
 
