@@ -2,6 +2,10 @@
 
 Trapwright adds ready-made traps to Foundry VTT. Drop a trap on the map and it stays hidden until someone finds it. Players can spot it, disarm it or set it off, and Trapwright rolls the saving throws and applies the damage and conditions for you.
 
+![A dungeon with five Trapwright traps, as the GM sees it: each trap is a coloured area with its buttons beside it, and the statue's cone of fire is outlined](images/map-overview.jpg)
+
+*What the GM sees: five traps on a small dungeon. Players see none of them until they're found.*
+
 **Needs:** Foundry VTT v14 and the D&D 5e system (6.1 or newer).
 
 ## Start here

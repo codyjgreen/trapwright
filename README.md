@@ -5,6 +5,8 @@
 Placeable traps for Foundry VTT. Drop a ready-made trap on the map: it stays hidden, can be spotted, disarmed or
 set off, and handles the saving throws, damage and conditions for you.
 
+![Trapwright traps on a dungeon map, as the GM sees them](docs/wiki/images/map-overview.jpg)
+
 - **Foundry VTT:** v14 (tested on 14.370)
 - **Game system:** dnd5e 6.1 or newer (tested on 6.1.1)
 - **License:** MIT, except the `premium/` folder, which is proprietary (see `premium/LICENSE`)

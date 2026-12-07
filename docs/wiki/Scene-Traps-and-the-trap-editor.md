@@ -4,6 +4,8 @@
 
 Open the **Regions** tools and click the **trap** button. The panel lists every trap on the scene.
 
+![The Scene Traps panel: play-style switches at the top, a search box, and each trap with its tags, key numbers and icon buttons](images/scene-traps.png)
+
 At the top, three switches set how traps play at your table. They are the same as the [Settings](Settings) of the same name:
 
 | Switch | Choices |
@@ -40,6 +42,8 @@ Only the active GM can change traps.
 | Spent | Already fired. Won't go off again until reset |
 
 ## The trap editor
+
+![The trap editor on its Detect and disarm tab, with drop-down lists for the skill and tool](images/trap-editor.png)
 
 The editor changes the rules of one placed trap. It has five tabs:
 

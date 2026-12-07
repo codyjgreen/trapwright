@@ -13,6 +13,8 @@ What happens next depends on **When a character spots a trap** in [Settings](Set
 - **Show it to whoever spotted it:** the trap is shown straight away, only to the players who found it.
 - **Show it to everyone:** the whole table sees it at once.
 
+![A private card for the GM: "Zanna spotted Hidden Pit. Passive Investigation 15 vs DC 15", with buttons to show it to that player, show it to everyone, or keep it hidden](images/sighting-card.png)
+
 The GM can always show or hide a trap from [Scene Traps](Scene-Traps-and-the-trap-editor) or with the eye button beside it on the map.
 
 The buttons give the same kind of answer whether or not a trap is there, so pressing them never gives a hidden trap away.
@@ -39,6 +41,8 @@ The GM sees a small column of buttons beside each trap:
 - **Bolt:** set it off on the selected token (or on everyone in the area).
 - **Pencil:** open the trap editor.
 
+![The buttons beside a hidden pit, with the tooltip "Players can't see Hidden Pit. Click to show it to everyone."](images/map-buttons.png)
+
 Hover a button for what it will do. Turn them off with **Trap buttons on the map** in [Settings](Settings).
 
 ## What happens when it goes off
@@ -48,6 +52,10 @@ Hover a button for what it will do. Turn them off with **Trap buttons on the map
 3. Each target makes the saving throw. By default the player is asked to roll it, and the GM sees "Trap sprung: waiting for …". If the player doesn't roll in time, the GM's client rolls for them (see [Settings](Settings)).
 4. The GM gets a private chat card with one line per creature: the save, and what it takes, such as "takes 7 bludgeoning before resistances". It also says when nobody was caught.
 5. With **Trap damage** set to **GM applies** (default), nothing changes until you press **Apply** on a line, or **Apply to all**. Applied lines are marked. With **Automatic**, damage and conditions such as Poisoned for 1 hour go on as soon as the saves are in.
+
+| Before you press Apply | After |
+|---|---|
+| ![Result card: Aoth failed a Dexterity save and takes 25 fire before resistances, with an Apply button](images/result-card.png) | ![The same card after Apply, marked Applied](images/result-applied.png) |
 
 **Who gets hit:** some traps hit only the creature that set them off. Area traps hit everyone inside, and shaped traps (like the Fire-Casting Statue's cone) hit only the tokens in the shape.
 
