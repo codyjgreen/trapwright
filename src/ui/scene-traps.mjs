@@ -30,7 +30,7 @@ function trapLabels() {
   const dnd5e = CONFIG.DND5E ?? {};
   return {
     skill: key => dnd5e.skills?.[key]?.label ?? key,
-    tool: key => dnd5e.tools?.[key]?.label ?? key,
+    tool: key => dnd5e.tools?.[key]?.label ?? globalThis.dnd5e?.documents?.Trait?.keyLabel?.(key, { trait: "tool" }) ?? key,
     ability: key => dnd5e.abilities?.[key]?.label ?? key,
     condition: id => CONFIG.statusEffects?.find(effect => effect.id === id)?.name ?? id,
     damageType: key => dnd5e.damageTypes?.[key]?.label ?? key,

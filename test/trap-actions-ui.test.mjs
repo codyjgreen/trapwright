@@ -57,6 +57,7 @@ test("the party level is the average of player-owned characters, clamped to 1-20
   assert.equal(averagePartyLevel([actor(7), actor(1, false)]), 7, "only characters a player owns count");
   assert.equal(averagePartyLevel([]), 1);
   assert.equal(averagePartyLevel([actor(0), actor(0)]), 1);
+  assert.equal(averagePartyLevel([actor(9), actor(9), actor(0), actor(0)]), 9, "level 0 (vehicles, mounts) is skipped");
   assert.equal(averagePartyLevel([actor(25)]), 20);
   assert.equal(averagePartyLevel([actor(3), { hasPlayerOwner: true }, null]), 3);
 });

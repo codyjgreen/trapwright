@@ -4,13 +4,14 @@
 import { isTrapLevel } from "../core/scaling.mjs";
 
 /**
- * The average level of the characters a player owns, rounded, between 1 and 20. A world with no
- * such character starts at level 1.
+ * The average level of the characters a player owns, rounded, between 1 and 20. Level 0 actors
+ * (vehicles, mounts, companions without classes) are skipped. A world with no such character starts
+ * at level 1.
  * @param {object[]} actors  Actor documents.
  */
 export function averagePartyLevel(actors = []) {
   const levels = actors
-    .filter(actor => actor?.hasPlayerOwner === true && Number.isFinite(actor.system?.details?.level))
+    .filter(actor => actor?.hasPlayerOwner === true && actor.system?.details?.level >= 1)
     .map(actor => actor.system.details.level);
   if ( !levels.length ) return 1;
   const average = Math.round(levels.reduce((total, level) => total + level, 0) / levels.length);
