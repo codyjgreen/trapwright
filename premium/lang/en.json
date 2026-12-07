@@ -29,6 +29,7 @@
   "TRAPWRIGHT_PREMIUM.Chain.Target": "Then set off",
   "TRAPWRIGHT_PREMIUM.Chain.Delay": "Delay in rounds",
   "TRAPWRIGHT_PREMIUM.Chain.None": "(nothing)",
+  "TRAPWRIGHT_PREMIUM.Chain.At": "column {column}, row {row}",
   "TRAPWRIGHT_PREMIUM.Chain.Hint": "When this trap fires, the chosen traps fire too, immediately or after the given number of combat rounds. Outside combat they fire immediately.",
   "TRAPWRIGHT_PREMIUM.Generator.Title": "Generate traps",
   "TRAPWRIGHT_PREMIUM.Generator.SelectArea": "Select a Region first: traps are generated inside it.",

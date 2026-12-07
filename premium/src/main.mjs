@@ -138,6 +138,20 @@ Hooks.once("trapwright.ready", api => {
   ui.controls?.render();
 });
 
+/**
+ * A chain target's label. Several traps share a preset name, and the Region and behavior names are
+ * usually the same, so "Slick Floor · Slick Floor" told the GM nothing (QA); the square it sits on does.
+ */
+function trapLabel(behavior, scene) {
+  const name = behavior.region.name === behavior.name ? behavior.region.name : `${behavior.region.name} · ${behavior.name}`;
+  const size = scene?.grid?.size;
+  const bounds = behavior.region.bounds;
+  if ( !size || !bounds ) return name;
+  return `${name} (${game.i18n.format("TRAPWRIGHT_PREMIUM.Chain.At", {
+    column: Math.round(bounds.x / size) + 1, row: Math.round(bounds.y / size) + 1
+  })})`;
+}
+
 /* -------------------------------------------- */
 /*  Trap packs                                  */
 /* -------------------------------------------- */
@@ -226,7 +240,7 @@ function installChains(api) {
     const rows = [...links, { uuid: "", delay: 0 }].map((link, index) => {
       const options = [`<option value="">${escapeHTML(game.i18n.localize("TRAPWRIGHT_PREMIUM.Chain.None"))}</option>`,
         ...others.map(other => `<option value="${escapeHTML(other.uuid)}" ${other.uuid === link.uuid ? "selected" : ""}>`
-          + `${escapeHTML(other.region.name)} · ${escapeHTML(other.name)}</option>`)].join("");
+          + `${escapeHTML(trapLabel(other, scene))}</option>`)].join("");
       const name = `flags.${MODULE_ID}.chain.${index}`;
       return `<div class="form-group"><label>${escapeHTML(game.i18n.localize("TRAPWRIGHT_PREMIUM.Chain.Target"))}</label>
         <div class="form-fields"><select name="${name}.uuid">${options}</select>
