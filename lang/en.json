@@ -18,6 +18,8 @@
   "TRAPWRIGHT.Editor.ResetPreset": "Restore preset rules",
   "TRAPWRIGHT.Editor.ResetHint": "Restore the preset rules for this level? You can review the changes before saving.",
   "TRAPWRIGHT.Editor.Invalid": "Enter a trap name and valid JSON for the effect shape.",
+  "TRAPWRIGHT.Editor.InvalidFields": "This trap can't be saved yet:",
+  "TRAPWRIGHT.Editor.InvalidMore": "and {count} more",
   "TRAPWRIGHT.Palette.Title": "Traps",
   "TRAPWRIGHT.Palette.Search": "Search presets",
   "TRAPWRIGHT.Palette.Level": "Party level",

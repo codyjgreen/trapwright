@@ -1,5 +1,6 @@
 import { TRAP_STATES } from "../config.mjs";
 import { presetBehaviorData } from "../region/placement.mjs";
+import { tabForProblem, validateTrapSystem } from "../core/trap-validity.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const PREFIX = "TRAPWRIGHT.Editor";
@@ -12,6 +13,18 @@ const SECTIONS = {
 };
 const PRESET_FIELDS = ["presetId", ...Object.values(SECTIONS).flat().filter(path => path !== "effectArea.mode"),
   "effectArea", "damage", "conditions", "revealOnTrigger"];
+
+/** The keys dnd5e knows, for the editor's validation. */
+function trapLookups() {
+  const dnd5e = CONFIG.DND5E ?? {};
+  return {
+    abilities: Object.keys(dnd5e.abilities ?? {}),
+    skills: Object.keys(dnd5e.skills ?? {}),
+    tools: Object.keys(dnd5e.tools ?? {}),
+    damageTypes: Object.keys(dnd5e.damageTypes ?? {}),
+    statusIds: (CONFIG.statusEffects ?? []).map(effect => effect.id)
+  };
+}
 
 export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -86,6 +99,14 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     data.name = data.name.trim();
     if ( !data.name ) throw new TypeError("A trap requires a name.");
+    // Catch values the trap cannot use (an ability called "dexterity", damage "2dd6+") here,
+    // rather than letting the trap fail when it fires.
+    const problems = validateTrapSystem(data.system, trapLookups());
+    if ( problems.length ) {
+      const error = new TypeError(problems.map(problem => problem.message).join(" "));
+      error.problems = problems;
+      throw error;
+    }
     return data;
   }
 
@@ -93,7 +114,16 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       return this.#read(formData);
     } catch ( error ) {
-      ui.notifications.error(game.i18n.localize(`${PREFIX}.Invalid`));
+      const problems = error.problems;
+      if ( !problems ) {
+        ui.notifications.error(game.i18n.localize(`${PREFIX}.Invalid`));
+        return undefined;
+      }
+      // Say what is wrong and open the tab it is on, so a field on a hidden tab is not a mystery.
+      const shown = problems.slice(0, 3).map(problem => problem.message).join(" ");
+      const more = problems.length > 3 ? ` ${game.i18n.format(`${PREFIX}.InvalidMore`, { count: problems.length - 3 })}.` : "";
+      ui.notifications.error(`${game.i18n.localize(`${PREFIX}.InvalidFields`)} ${shown}${more}`, { permanent: true });
+      this.element?.querySelector(`a[data-tab="${tabForProblem(problems[0].path)}"]`)?.click();
       return undefined;
     }
   }
