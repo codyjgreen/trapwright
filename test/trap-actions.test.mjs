@@ -196,3 +196,20 @@ test("Search and Study cannot find a trap behind a wall", async () => {
   assert.equal(seen.length, 1, "the same trap is found through an open door");
 });
 
+
+test("With 'Ask me first', a Search answers the same way whether or not anything was spotted", async () => {
+  for ( const spotted of [true, false] ) {
+    const { add, token } = fixture();
+    add("trap");
+    const outcomes = [];
+    const execute = createTrapActions({
+      isActiveGM: () => true,
+      noticeMode: () => "ask",
+      adapter: { rollCheck: async () => 16 },
+      controller: { notice: async () => (spotted ? [owner.id] : undefined) },
+      onOutcome: outcome => outcomes.push(outcome)
+    });
+    await execute({ token, user: owner, action: "search" });
+    assert.deepEqual(outcomes.map(o => o.status), ["searched"], `spotted: ${spotted}`);
+  }
+});

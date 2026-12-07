@@ -17,7 +17,7 @@
   "esmodules": [
     "src/main.mjs"
   ],
-  "styles": ["styles/traps.css"],
+  "styles": ["styles/traps.css", "styles/map.css"],
   "languages": [
     {
       "lang": "en",

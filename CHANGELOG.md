@@ -11,6 +11,12 @@
 - **Visible from the start.** A trap can now be placed already revealed to everyone instead of hidden. New per-trap
   option **Visible from the start** (editor, Basics tab), an optional `visibleAtStart` boolean on a preset, and a
   `visible` option on `api.placeTrap`.
+- **You decide when a spotted trap is shown.** New world setting **When a character spots a trap**. *Ask me first*
+  (the new default): only the GM is told who spotted which trap and how ("Passive Perception 16 vs DC 14"), with
+  buttons to **Show to** that player, **Show to everyone** or **Keep hidden**. The player learns nothing until then,
+  and a Search gets the same reply whether or not it found something. The GM is asked once per player and trap,
+  and again after hiding the trap. *Show it to whoever spotted it* is how 0.1.x worked; *Show it to everyone*
+  reveals the trap to all players at the first sighting.
 
 ## 0.1.2
 

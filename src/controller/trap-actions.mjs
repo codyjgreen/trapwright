@@ -47,7 +47,10 @@ export function nearbyInteractTraps(token) {
   return found.sort((a, b) => a.distance - b.distance).map(entry => entry.behavior);
 }
 
-export function createTrapActions({ isActiveGM, adapter, controller, confirmItem, onOutcome, onResult, canSee, canTriggerToken = () => true }) {
+export function createTrapActions({
+  isActiveGM, adapter, controller, confirmItem, onOutcome, onResult, canSee, canTriggerToken = () => true,
+  noticeMode = () => "finder"
+}) {
   const busy = new Set();
 
   async function search(token, user, action) {
@@ -80,7 +83,9 @@ export function createTrapActions({ isActiveGM, adapter, controller, confirmItem
         found ||= Boolean(noticed);
       }
     }
-    if ( isActiveGM() ) await onOutcome({ token, user, action, status: found ? "found" : "nothing", totals });
+    // With "Ask me first" the GM decides what the player learns, so the reply is the same either way.
+    const status = noticeMode() === "ask" ? "searched" : found ? "found" : "nothing";
+    if ( isActiveGM() ) await onOutcome({ token, user, action, status, totals });
   }
 
   async function disarm(token, user, behaviorUuid) {

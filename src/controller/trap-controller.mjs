@@ -7,13 +7,18 @@ import { rearmForTurn, transitionTrap } from "../core/state-machine.mjs";
  * supply inputs here. The first persisted write reserves the trap before rolling.
  */
 export function createTrapController({
-  isActiveGM, adapter, requestSave, revealRegion, onNotice, findAreaTargets, onFired, onError = console.error
+  isActiveGM, adapter, requestSave, revealRegion, onNotice, onSighting, findAreaTargets, onFired,
+  noticeMode = () => "finder", onError = console.error
 }) {
   const pending = new Set();
   // Tokens that walked into a trap that is already resolving (several creatures entering at once).
   const lateTargets = new Map();
 
   const revealing = new Set();
+  // "Ask me first": sightings the GM has already been told about, so walking about near a trap
+  // does not repeat the question. Cleared when the GM hides the trap again.
+  const reported = new Set();
+  const reportKey = (behavior, userId) => `${behavior.uuid}|${userId}`;
 
   async function notice({ behavior, token, userIds, event }) {
     if ( !isActiveGM() || behavior.disabled || pending.has(behavior.uuid) || revealing.has(behavior.region.uuid) ) return;
@@ -29,12 +34,23 @@ export function createTrapController({
       }
       if ( !recipients.length ) return;
 
+      const mode = noticeMode();
+      if ( mode === "ask" ) {
+        const fresh = recipients.filter(userId => !reported.has(reportKey(behavior, userId)));
+        if ( !fresh.length ) return recipients;
+        for ( const userId of fresh ) reported.add(reportKey(behavior, userId));
+        await onSighting?.(behavior, token, fresh, event);
+        return recipients;
+      }
+      if ( mode === "everyone" ) revealed = { ...revealed, revealedAll: true };
+
       await revealRegion(behavior, revealed);
       if ( !isActiveGM() ) return;
       // The trigger path has its own lock. Re-read state after the Region update
       // so a simultaneous firing is never overwritten by a detection.
       const state = behavior.system.state;
       const changes = { "system.revealedTo": revealed.revealedTo };
+      if ( revealed.revealedAll && !current.revealedAll ) changes["system.revealedAll"] = true;
       if ( state === TRAP_STATES.HIDDEN && !pending.has(behavior.uuid) ) changes["system.state"] = revealed.state;
       await behavior.update(changes);
       await onNotice?.(behavior, token, recipients);
@@ -64,10 +80,47 @@ export function createTrapController({
         if ( Object.hasOwn(next, key) && next[key] !== trap[key] ) changes[`system.${key}`] = next[key];
       }
       if ( Object.keys(changes).length ) await behavior.update(changes);
+      if ( action === "hide" ) forgetReports(behavior);
       return true;
     } finally {
       revealing.delete(behavior.region.uuid);
       pending.delete(behavior.uuid);
+    }
+  }
+
+  function forgetReports(behavior) {
+    for ( const key of reported ) if ( key.startsWith(`${behavior.uuid}|`) ) reported.delete(key);
+  }
+
+  /**
+   * The GM's answer to a sighting: show the trap to the given players, or to everyone ("all").
+   * The players who spotted it are told, as if they had found it themselves.
+   */
+  async function show(behavior, who, { token, userIds } = {}) {
+    if ( !isActiveGM() || behavior.type !== TRAP_TYPE || pending.has(behavior.uuid)
+      || revealing.has(behavior.region.uuid) ) return false;
+    const trap = behavior.system.toObject();
+    if ( trap.state !== TRAP_STATES.HIDDEN && trap.state !== TRAP_STATES.REVEALED ) return false;
+    let next = trap;
+    if ( who === "all" ) next = transitionTrap(next, { type: "gm.reveal", revealAll: true });
+    else for ( const userId of who ?? [] ) next = transitionTrap(next, { type: "gm.reveal", userId });
+    // Already visible to them: nothing to change, but the GM's answer still counts.
+    if ( next === trap ) return true;
+
+    revealing.add(behavior.region.uuid);
+    try {
+      await revealRegion(behavior, next);
+      if ( !isActiveGM() ) return false;
+      const changes = {};
+      for ( const key of ["state", "revealedTo", "revealedAll"] ) {
+        if ( next[key] !== trap[key] ) changes[`system.${key}`] = next[key];
+      }
+      await behavior.update(changes);
+      const told = who === "all" ? userIds ?? [] : who;
+      if ( token && told.length ) await onNotice?.(behavior, token, told);
+      return true;
+    } finally {
+      revealing.delete(behavior.region.uuid);
     }
   }
 
@@ -197,5 +250,5 @@ export function createTrapController({
     }
   }
 
-  return { trigger, notice, manage, addTarget };
+  return { trigger, notice, manage, show, addTarget };
 }

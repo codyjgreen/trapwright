@@ -30,7 +30,9 @@ import { createSequencerProvider } from "./fx/sequencer.mjs";
 import { dnd5eAdapter } from "./systems/dnd5e.mjs";
 import { setTrapEventHandler, TrapRegionBehaviorType } from "./region/trap-behavior.mjs";
 
-import { confirmItemDisarm, createSaveCard, postTrapActionOutcome, postTrapNotice, postTrapResult } from "./ui/chat-cards.mjs";
+import {
+  confirmItemDisarm, createSaveCard, postTrapActionOutcome, postTrapNotice, postTrapResult, postTrapSighting, renderSighting
+} from "./ui/chat-cards.mjs";
 
 let sceneTraps;
 let palette;
@@ -195,6 +197,8 @@ Hooks.once("ready", () => {
     requestSave: saves.request,
     revealRegion: revealTrapRegion,
     onNotice: postTrapNotice,
+    onSighting: postTrapSighting,
+    noticeMode: () => game.settings.get(MODULE_ID, "noticeMode"),
     findAreaTargets,
     onFired: (behavior, trap, targets) => {
       warnIfNoAnimations();
@@ -280,8 +284,24 @@ Hooks.once("ready", () => {
   const canTriggerToken = token => canSetOffTrap(token, game.settings.get(MODULE_ID, "triggerWho"));
   const executeTrapAction = createTrapActions({
     isActiveGM, adapter: dnd5eAdapter, controller,
-    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome, onResult: onTrapResult, canSee, canTriggerToken
+    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome, onResult: onTrapResult, canSee, canTriggerToken,
+    noticeMode: () => game.settings.get(MODULE_ID, "noticeMode")
   });
+  // "Ask me first": the GM answers a sighting from its chat card.
+  Hooks.on("renderChatMessageHTML", (message, html) => renderSighting(message, html, async (data, choice) => {
+    if ( choice === "keep" ) return true;
+    if ( !isActiveGM() ) {
+      ui.notifications.warn(game.i18n.localize("TRAPWRIGHT.SceneTraps.ActiveGM"));
+      return false;
+    }
+    const behavior = fromUuidSync(data.behavior);
+    const token = fromUuidSync(data.token);
+    const shown = behavior && await controller.show(behavior, choice === "all" ? "all" : data.userIds, {
+      token, userIds: data.userIds
+    });
+    if ( !shown ) ui.notifications.warn(game.i18n.localize("TRAPWRIGHT.Sighting.Gone"));
+    return Boolean(shown);
+  }));
   Hooks.on("createChatMessage", (message, _options, userId) => {
     handleTrapActionRequest(message, userId, executeTrapAction)
       .catch(error => console.error("Trapwright action request", error));

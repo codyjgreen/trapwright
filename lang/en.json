@@ -358,5 +358,17 @@
   "TRAPWRIGHT.Settings.DamageMode.Name": "Trap damage",
   "TRAPWRIGHT.Settings.DamageMode.Hint": "GM applies: the result card shows what each creature takes, and nothing changes until you press Apply. Automatic: damage and conditions go on as soon as the saves are in.",
   "TRAPWRIGHT.Settings.DamageMode.gm": "GM applies",
-  "TRAPWRIGHT.Settings.DamageMode.auto": "Automatic"
+  "TRAPWRIGHT.Settings.DamageMode.auto": "Automatic",
+  "TRAPWRIGHT.Actions.Result.searched": "You finish searching. The GM will tell you if you find anything.",
+  "TRAPWRIGHT.Sighting.Spotted": "{token} spotted {trap}.",
+  "TRAPWRIGHT.Sighting.Passive": "Passive {skill} {total} vs DC {dc}",
+  "TRAPWRIGHT.Sighting.Search": "{skill} check {total} vs DC {dc}",
+  "TRAPWRIGHT.Sighting.Waiting": "The players don't know yet.",
+  "TRAPWRIGHT.Sighting.ShowTo": "Show to {names}",
+  "TRAPWRIGHT.Sighting.ShowAll": "Show to everyone",
+  "TRAPWRIGHT.Sighting.Keep": "Keep hidden",
+  "TRAPWRIGHT.Sighting.Done.finder": "Shown to {names}.",
+  "TRAPWRIGHT.Sighting.Done.all": "Shown to everyone.",
+  "TRAPWRIGHT.Sighting.Done.keep": "Kept hidden. The players don't know.",
+  "TRAPWRIGHT.Sighting.Gone": "That trap can't be shown now: it was removed, has gone off, or was disarmed."
 }

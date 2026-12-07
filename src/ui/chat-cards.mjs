@@ -83,3 +83,71 @@ export function confirmItemDisarm({ token, behavior }) {
     rejectClose: false
   });
 }
+
+export const SIGHTING_FLAG = "sighting";
+
+/** How a character spotted a trap, for the GM: "Passive Perception 16 vs DC 14". */
+export function describeSighting(detect, event) {
+  const skill = CONFIG.DND5E?.skills?.[detect?.skill]?.label ?? detect?.skill ?? "";
+  const key = event?.type === "search" ? "Search" : "Passive";
+  return game.i18n.format(`TRAPWRIGHT.Sighting.${key}`, { skill, total: event?.total ?? "?", dc: detect?.dc ?? "?" });
+}
+
+/**
+ * "Ask me first": tell only the GMs that a character spotted a trap, with buttons to show it to
+ * that player, to everyone, or to nobody yet. The answer is stored on the message (see renderSighting).
+ */
+export function postTrapSighting(behavior, token, userIds, event) {
+  const { escapeHTML } = foundry.utils;
+  const names = userIds.map(id => game.users.get(id)?.name).filter(Boolean).join(", ");
+  const spotted = game.i18n.format("TRAPWRIGHT.Sighting.Spotted", { token: token.name, trap: behavior.name });
+  ui.notifications?.info(spotted);
+  const button = (choice, label, icon) =>
+    `<button type="button" data-trapwright-sighting="${choice}"><i class="${icon}" inert></i> ${escapeHTML(label)}</button>`;
+  const content = `<div class="trapwright-sighting">
+    <p><strong>${escapeHTML(spotted)}</strong><br>${escapeHTML(describeSighting(behavior.system.detect, event))}</p>
+    <p class="trapwright-sighting-note">${escapeHTML(game.i18n.localize("TRAPWRIGHT.Sighting.Waiting"))}</p>
+    <div class="trapwright-sighting-actions">
+      ${button("finder", game.i18n.format("TRAPWRIGHT.Sighting.ShowTo", { names }), "fa-solid fa-user")}
+      ${button("all", game.i18n.localize("TRAPWRIGHT.Sighting.ShowAll"), "fa-solid fa-users")}
+      ${button("keep", game.i18n.localize("TRAPWRIGHT.Sighting.Keep"), "fa-solid fa-eye-slash")}
+    </div>
+  </div>`;
+  return ChatMessage.implementation.create({
+    content,
+    whisper: ChatMessage.implementation.getWhisperRecipients("GM").map(user => user.id),
+    flags: { trapwright: { [SIGHTING_FLAG]: { behavior: behavior.uuid, token: token.uuid, userIds, names, answer: null } } }
+  });
+}
+
+/** Wire the sighting buttons for GMs, or replace them with the GM's answer once given. */
+export function renderSighting(message, html, answer) {
+  const data = message.getFlag("trapwright", SIGHTING_FLAG);
+  if ( !data ) return;
+  const actions = html.querySelector(".trapwright-sighting-actions");
+  if ( !actions ) return;
+  const note = html.querySelector(".trapwright-sighting-note");
+  if ( data.answer ) {
+    const text = game.i18n.format(`TRAPWRIGHT.Sighting.Done.${data.answer}`, { names: data.names ?? "" });
+    if ( note ) note.textContent = text;
+    actions.remove();
+    return;
+  }
+  if ( !game.user.isGM ) {
+    actions.remove();
+    return;
+  }
+  actions.addEventListener("click", async event => {
+    const choice = event.target.closest("[data-trapwright-sighting]")?.dataset.trapwrightSighting;
+    if ( !choice ) return;
+    for ( const button of actions.querySelectorAll("button") ) button.disabled = true;
+    try {
+      const done = await answer(data, choice);
+      if ( done ) await message.update({ [`flags.trapwright.${SIGHTING_FLAG}.answer`]: choice });
+      else for ( const button of actions.querySelectorAll("button") ) button.disabled = false;
+    } catch ( error ) {
+      console.error("Trapwright sighting", error);
+      for ( const button of actions.querySelectorAll("button") ) button.disabled = false;
+    }
+  });
+}
