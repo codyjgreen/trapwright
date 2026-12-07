@@ -14,7 +14,7 @@
         <textarea name="system.notes" rows="3">{{../notes}}</textarea>
       </label>
       {{/if}}
-      {{#each fields}}{{formGroup field name=path value=value rootId=rootId localize=true}}{{/each}}
+      {{#each fields}}{{formGroup field name=path value=value rootId=rootId localize=true choices=choices blank=blank}}{{/each}}
       {{#if isEffect}}
       <label class="trapwright-editor-input">{{localize "TRAPWRIGHT.Editor.Shape"}}
         <textarea name="system.effectArea.shape" rows="3">{{../shape}}</textarea>
@@ -24,7 +24,7 @@
         <legend>{{localize label}}</legend>
         {{#each rows}}
         <div class="trapwright-editor-row">
-          {{#each fields}}{{formGroup field name=path value=value rootId=rootId localize=true}}{{/each}}
+          {{#each fields}}{{formGroup field name=path value=value rootId=rootId localize=true choices=choices blank=blank}}{{/each}}
           <button type="button" data-action="remove" data-collection="{{../key}}" data-index="{{index}}">{{localize "TRAPWRIGHT.Editor.Remove"}}</button>
         </div>
         {{/each}}

@@ -21,6 +21,40 @@ function trapLookups() {
   };
 }
 
+/** Label every key in a dnd5e config table, sorted by label. */
+function labelled(table = {}, label = entry => entry?.label) {
+  return Object.fromEntries(Object.entries(table)
+    .map(([key, entry]) => [key, label(entry, key) ?? key])
+    .sort((a, b) => a[1].localeCompare(b[1])));
+}
+
+/**
+ * Drop-down lists for the fields that hold a dnd5e key, so the GM picks "Perception" rather than
+ * typing "prc". The empty choice keeps its meaning (no save, no skill), and a value dnd5e doesn't
+ * know, such as a tool from another module, stays in the list so saving never loses it.
+ */
+function keyChoices(path, value) {
+  const dnd5e = CONFIG.DND5E ?? {};
+  const toolLabel = (entry, key) => entry?.label ?? globalThis.dnd5e?.documents?.Trait?.keyLabel?.(key, { trait: "tool" });
+  const tables = {
+    "system.save.ability": [labelled(dnd5e.abilities), `${PREFIX}.Choice.NoSave`],
+    "system.detect.skill": [labelled(dnd5e.skills), `${PREFIX}.Choice.None`],
+    "system.disarm.skill": [labelled(dnd5e.skills), `${PREFIX}.Choice.None`],
+    "system.disarm.tool": [labelled(dnd5e.tools, toolLabel), `${PREFIX}.Choice.None`],
+    damageType: [labelled(dnd5e.damageTypes), `${PREFIX}.Choice.None`],
+    statusId: [Object.fromEntries((CONFIG.statusEffects ?? []).map(effect =>
+      [effect.id, game.i18n.localize(effect.name ?? effect.label ?? effect.id)]).sort((a, b) => a[1].localeCompare(b[1]))), null]
+  };
+  const key = /^system.damage.d+.type$/.test(path) ? "damageType"
+    : /^system.conditions.d+.statusId$/.test(path) ? "statusId" : path;
+  const entry = tables[key];
+  if ( !entry ) return {};
+  const [options, blank] = entry;
+  if ( !Object.keys(options).length ) return {};
+  const choices = value && !(value in options) ? { [value]: value, ...options } : options;
+  return blank ? { choices, blank: game.i18n.localize(blank) } : { choices };
+}
+
 export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     tag: "form",
@@ -54,7 +88,7 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const rootId = this.id;
     const inputs = (field, path, values = this.draft) => field.fields
       ? Object.values(field.fields).flatMap(child => inputs(child, `${path}.${child.name}`, values))
-      : [{ field, path, value: getProperty(values, path), rootId }];
+      : [{ field, path, value: getProperty(values, path), rootId, ...keyChoices(path, getProperty(values, path)) }];
     const sections = Object.entries(SECTIONS).map(([id, keys]) => ({
       ...context.tabs[id],
       id,

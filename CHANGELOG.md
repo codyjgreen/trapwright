@@ -2,6 +2,7 @@
 
 ## 0.2.0 (unreleased)
 
+- Trap editor: saves, skills, tools, damage types and conditions are drop-down lists with dnd5e's own names instead of codes such as "prc".
 - Scene Traps has a search box once a scene has more than three traps.
 
 - **The Scene Traps panel shows a trap at a glance.** Each row now carries chips for severity, state, who can see it
