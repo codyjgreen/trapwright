@@ -165,7 +165,7 @@ test("poisoned darts roll one damage formula per dart and a save negates them", 
 test("index.json lists every preset file on disk", async () => {
   const { readdirSync } = await import("node:fs");
   const dir = new URL("../presets/", import.meta.url);
-  const onDisk = readdirSync(dir, { recursive: true }).filter(file => file.endsWith(".json") && file !== "index.json");
+  const onDisk = readdirSync(dir, { recursive: true }).map(file => file.split("\\").join("/")).filter(file => file.endsWith(".json") && file !== "index.json");
   assert.deepEqual([...onDisk].sort(), [...files].sort());
 });
 
