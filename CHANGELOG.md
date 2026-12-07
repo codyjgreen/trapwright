@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.1.2
+
+Fixes from a full QA pass. Premium now needs Trapwright 0.1.2.
+
+Traps that went wrong:
+- **Stop movement leaves the token on the grid.** A token halted by a trap is put on the nearest grid square
+  instead of being left between squares.
+- **Chains and puzzle plates aim each trap at its own area.** A trap set off by another one hits whoever is standing
+  in it (possibly nobody), not the creature that set off the first trap.
+- **Area traps catch every creature that walked in together**, including one that enters while the trap is going off.
+- **A trap that fires at the start of a turn counts a round, not every turn**, so an area trap no longer hits
+  everyone again on each creature's turn.
+- **Animations play on the trap's scene**, even when the GM is looking at another one.
+- **With no GM online** (or the GM reloading), a creature that sets off a trap is noted in a GM-only chat message,
+  and the trap goes off when a GM is back if the creature is still standing in it.
+- **Place on map snaps the trap to the grid**, including when holding Shift to place several.
+- **The trap editor refuses values a trap can't use** (abilities, skills, damage types, formulas, conditions,
+  durations, ranges) and opens the tab with the first problem.
+- New per-trap option **Ignore flying creatures** (off by default).
+- Premium: the toolbar tools stay after the GM reloads.
+- Premium: every player plays the trap animation from their own JB2A pack, so a player with only JB2A Free no longer
+  gets "Invalid Asset" when the GM has JB2A Patreon.
+
+Smaller fixes:
+- Staging a token as the GM no longer sets off passive trap detection.
+- The chest result card is whispered to the GM instead of naming a hidden trap to everyone.
+- The Scene Traps list refreshes when traps are added, deleted or pasted, and "Reveal all" redraws it once
+  instead of once per trap.
+- Touch Deck's "trigger trap" uses the GM's selected token when the key names none.
+- Chain and constellation options name each trap once, with its column and row.
+
 ## 0.1.1 — Test build
 
 Fixes from hands-on testing:

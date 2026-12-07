@@ -1,0 +1,50 @@
+name: Release
+# Pushing a tag like v0.1.2 tests both modules, packages them and publishes one GitHub release with
+# module.json/module.zip (core) and premium-module.json/premium-module.zip (Premium).
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: The tag matches both module versions
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          for f in module.json premium/module.json; do
+            got=$(node -p "require('./$f').version")
+            [ "$got" = "$v" ] || { echo "$f is $got, tag is $v"; exit 1; }
+          done
+      - run: npm test
+      - run: npm run package && unzip -t dist/module.zip
+      - name: Premium
+        working-directory: premium
+        run: npm test && npm run package -- codyjgreen/trapwright --asset-prefix premium- && unzip -t dist/premium-module.zip
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## "v"( |$)" {on=1; next} /^## / {if (on) exit} on' CHANGELOG.md > notes.md
+          printf '\nInstall with manifest URLs:\n- Core: https://github.com/%s/releases/download/%s/module.json\n- Premium: https://github.com/%s/releases/download/%s/premium-module.json\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> notes.md
+          cat notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          files="dist/module.json dist/module.zip premium/dist/premium-module.json premium/dist/premium-module.zip"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $files --clobber
+          else
+            pre=""; case "$GITHUB_REF_NAME" in *-*) pre="--prerelease";; esac
+            gh release create "$GITHUB_REF_NAME" $files --title "Trapwright $GITHUB_REF_NAME" --notes-file notes.md $pre
+          fi

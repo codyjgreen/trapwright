@@ -2,7 +2,7 @@
   "id": "trapwright-premium",
   "title": "Trapwright Premium",
   "description": "Premium add-on for Trapwright: curated trap effects, monthly trap packs, puzzle plates, constellation floors, trapped chests, chained traps, a random trap generator and Touch Deck actions. Requires the free Trapwright module.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "compatibility": { "minimum": "14", "verified": "14.370" },
   "authors": [{ "name": "Cody Green", "url": "https://github.com/codyjgreen" }],
   "esmodules": ["src/main.mjs"],
@@ -11,7 +11,7 @@
   "documentTypes": { "RegionBehavior": { "puzzle": {} } },
   "relationships": {
     "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "6.1.0" } }],
-    "requires": [{ "id": "trapwright", "type": "module", "compatibility": { "minimum": "0.1.0" } }],
+    "requires": [{ "id": "trapwright", "type": "module", "compatibility": { "minimum": "0.1.2" } }],
     "recommends": [
       { "id": "sequencer", "type": "module", "reason": "Plays the curated trap animations." },
       { "id": "JB2A_DnD5e", "type": "module", "reason": "Free animation library for the curated effects." },
