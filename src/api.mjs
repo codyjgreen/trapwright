@@ -6,7 +6,8 @@ import { sceneTrapBehaviors } from "./ui/scene-traps.mjs";
 /**
  * @param {object} deps
  * @param {object} [deps.fx]        The effects dispatcher.
- * @param {object} [deps.services]  Filled in by main once the controller exists: { trigger, manage }.
+ * @param {object} [deps.services]  Filled in by main once the controller exists:
+ *   { trigger, manage, answerSighting, applyDamage }.
  */
 export async function initializePresetAPI({ fx, services = {} } = {}) {
   const registry = createPresetRegistry();
@@ -52,6 +53,25 @@ export async function initializePresetAPI({ fx, services = {} } = {}) {
       const behavior = typeof behaviorOrUuid === "string" ? await fromUuid(behaviorOrUuid) : behaviorOrUuid;
       if ( behavior?.type !== TRAP_TYPE ) throw new Error("Not a Trapwright trap.");
       return services.manage(behavior, action);
+    },
+    /**
+     * Answer a "spotted a trap" card as the GM would: "finder" shows the trap to whoever spotted it,
+     * "all" to everyone, "keep" keeps it hidden. Accepts the ChatMessage or its id. Resolves to the
+     * choice, or null if the card was already answered or the trap is gone.
+     */
+    async answerSighting(messageOrId, choice) {
+      if ( !game.users.activeGM?.isSelf ) throw new Error("Only the active GM can answer a sighting.");
+      const message = typeof messageOrId === "string" ? game.messages.get(messageOrId) : messageOrId;
+      return services.answerSighting(message, choice);
+    },
+    /**
+     * Apply a trap result card's damage and conditions, for one creature (its index on the card) or
+     * "all". Accepts the ChatMessage or its id. Resolves to the indexes applied.
+     */
+    async applyDamage(messageOrId, which = "all") {
+      if ( !game.users.activeGM?.isSelf ) throw new Error("Only the active GM can apply trap damage.");
+      const message = typeof messageOrId === "string" ? game.messages.get(messageOrId) : messageOrId;
+      return services.applyDamage(message, which);
     },
     registerFxProvider(provider) {
       if ( !fx ) throw new Error("Effects are not available.");

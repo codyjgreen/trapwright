@@ -34,6 +34,7 @@ import { setTrapEventHandler, TrapRegionBehaviorType } from "./region/trap-behav
 import {
   confirmItemDisarm, createSaveCard, postTrapActionOutcome, postTrapNotice, postTrapResult, postTrapSighting, renderDamageCard, renderSighting
 } from "./ui/chat-cards.mjs";
+import { answerSightingCard, applyDamageCard } from "./ui/card-answers.mjs";
 
 let sceneTraps;
 let palette;
@@ -303,7 +304,7 @@ Hooks.once("ready", () => {
     noticeMode: () => game.settings.get(MODULE_ID, "noticeMode")
   });
   // "GM applies": damage and conditions go on when the GM presses Apply on the result card.
-  Hooks.on("renderChatMessageHTML", (message, html) => renderDamageCard(message, html, async (targets, indexes) => {
+  const applyTargets = async (targets, indexes) => {
     if ( !isActiveGM() ) {
       ui.notifications.warn(game.i18n.localize("TRAPWRIGHT.SceneTraps.ActiveGM"));
       return [];
@@ -315,9 +316,9 @@ Hooks.once("ready", () => {
       if ( actor && await controller.applyEffect(actor, target.effect) ) done.push(index);
     }
     return done;
-  }));
+  };
   // "Ask me first": the GM answers a sighting from its chat card.
-  Hooks.on("renderChatMessageHTML", (message, html) => renderSighting(message, html, async (data, choice) => {
+  const answerSighting = async (data, choice) => {
     if ( choice === "keep" ) return true;
     if ( !isActiveGM() ) {
       ui.notifications.warn(game.i18n.localize("TRAPWRIGHT.SceneTraps.ActiveGM"));
@@ -330,7 +331,12 @@ Hooks.once("ready", () => {
     });
     if ( !shown ) ui.notifications.warn(game.i18n.localize("TRAPWRIGHT.Sighting.Gone"));
     return Boolean(shown);
-  }));
+  };
+  Hooks.on("renderChatMessageHTML", (message, html) => renderDamageCard(message, html, applyTargets));
+  Hooks.on("renderChatMessageHTML", (message, html) => renderSighting(message, html, answerSighting));
+  // The same answers for the API (another module answering a card for the GM).
+  services.answerSighting = (message, choice) => answerSightingCard(message, choice, answerSighting);
+  services.applyDamage = (message, which) => applyDamageCard(message, which, applyTargets);
   Hooks.on("createChatMessage", (message, _options, userId) => {
     handleTrapActionRequest(message, userId, executeTrapAction)
       .catch(error => console.error("Trapwright action request", error));

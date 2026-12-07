@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- **Answer traps from Touch Deck.** Two new API calls, `answerSighting` and `applyDamage`, answer the GM's "spotted
+  a trap" and damage cards exactly as their chat buttons do. Touch Deck uses them to show those questions on the
+  tablet. The chat buttons and the API share one code path.
+- An Apply button for a creature that was already applied (from another client, say) now does nothing instead of
+  applying again.
+
 ## 0.2.0
 
 - **The Scene Traps panel shows a trap at a glance.** Each row now carries chips for severity, state, who can see it

@@ -18,6 +18,8 @@ It's ready after the `trapwright.ready` hook, which runs a moment after Foundry'
 | `listTraps(scene)` | The trap behaviours on a scene |
 | `trigger(trapOrUuid, { token \| tokenId })` | Sets a trap off as if that token did. Active GM only |
 | `setState(trapOrUuid, "arm" \| "disarm" \| "reveal" \| "hide" \| "reset")` | Changes a trap's state. Active GM only |
+| `answerSighting(messageOrId, "finder" \| "all" \| "keep")` | Answers a "spotted a trap" card like its buttons do. Resolves to the choice, or null if it was already answered or the trap is gone. Active GM only |
+| `applyDamage(messageOrId, index \| "all")` | Applies a result card's damage and conditions to one creature (its place on the card) or all still waiting. Resolves to the indexes applied. Active GM only |
 | `registerFxProvider({ id, priority, available(), play(context) })` | Adds your own effects player |
 
 Traps are Region behaviours of type `trapwright.trap`.

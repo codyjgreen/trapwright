@@ -14,6 +14,15 @@ The trap goes on the scene the GM is looking at, hidden, just like one placed in
 
 More about the Sketch page: [Touch Sketch](https://github.com/codyjgreen/Foundry-touch-deck/wiki/Touch-Sketch).
 
+## Answer traps from the deck
+
+With Trapwright 0.2.1 and Touch Deck 0.16.0 or later, Trapwright's questions for you show up on the deck as cards:
+
+- **A trap was spotted** (when *When a character spots a trap* is *Ask me first*): **Show to** the player, **Show everyone** or **Keep hidden**.
+- **Trap damage is waiting** (when *Trap damage* is *GM applies*): **Apply** for each creature, or **Apply to all**.
+
+They do exactly what the buttons on the chat card do, and the card closes in both places, so you can answer wherever is handier.
+
 ## Deck keys (Premium)
 
 With [Trapwright Premium](Trapwright-Premium), deck keys can list a scene's traps, change a trap's state (arm, disarm, reveal, hide, reset) and set one off. A "trigger trap" key with no token chosen uses the GM's selected token.

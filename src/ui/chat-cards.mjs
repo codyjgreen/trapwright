@@ -1,3 +1,7 @@
+import { DAMAGE_FLAG, SIGHTING_FLAG, answerSightingCard, applyDamageCard } from "./card-answers.mjs";
+
+export { DAMAGE_FLAG, SIGHTING_FLAG };
+
 const PREFIX = "TRAPWRIGHT.Chat";
 
 export function createSaveCard(actor, owner, ability, dc) {
@@ -13,8 +17,6 @@ export function createSaveCard(actor, owner, ability, dc) {
     }
   });
 }
-
-export const DAMAGE_FLAG = "damage";
 
 const statusName = id => {
   const status = CONFIG.statusEffects?.find(effect => effect.id === id);
@@ -85,7 +87,7 @@ export function postTrapResult(behavior, results) {
   });
 }
 
-/** Wire the Apply buttons for GMs, and mark targets whose damage was applied. */
+/** Wire the Apply buttons for GMs (see applyDamageCard), and mark targets whose damage was applied. */
 export function renderDamageCard(message, html, apply) {
   const data = message.getFlag("trapwright", DAMAGE_FLAG);
   if ( !data?.targets?.length ) return;
@@ -107,16 +109,10 @@ export function renderDamageCard(message, html, apply) {
   html.querySelector(".trapwright-result")?.addEventListener("click", async event => {
     const button = event.target.closest("[data-trapwright-apply]");
     if ( !button ) return;
-    const which = button.dataset.trapwrightApply;
-    const indexes = which === "all" ? data.targets.map((target, index) => (target.applied ? -1 : index)).filter(i => i >= 0)
-      : [Number(which)];
     button.disabled = true;
     try {
-      const done = await apply(data.targets, indexes);
-      if ( done.length ) {
-        await message.update({ [`flags.trapwright.${DAMAGE_FLAG}.targets`]: data.targets.map((target, index) =>
-          (done.includes(index) ? { ...target, applied: true } : target)) });
-      } else button.disabled = false;
+      const done = await applyDamageCard(message, button.dataset.trapwrightApply, apply);
+      if ( !done.length ) button.disabled = false;
     } catch ( error ) {
       console.error("Trapwright apply damage", error);
       button.disabled = false;
@@ -158,8 +154,6 @@ export function confirmItemDisarm({ token, behavior }) {
     rejectClose: false
   });
 }
-
-export const SIGHTING_FLAG = "sighting";
 
 /** How a character spotted a trap, for the GM: "Passive Perception 16 vs DC 14". */
 export function describeSighting(detect, event) {
@@ -217,9 +211,8 @@ export function renderSighting(message, html, answer) {
     if ( !choice ) return;
     for ( const button of actions.querySelectorAll("button") ) button.disabled = true;
     try {
-      const done = await answer(data, choice);
-      if ( done ) await message.update({ [`flags.trapwright.${SIGHTING_FLAG}.answer`]: choice });
-      else for ( const button of actions.querySelectorAll("button") ) button.disabled = false;
+      const done = await answerSightingCard(message, choice, answer);
+      if ( !done ) for ( const button of actions.querySelectorAll("button") ) button.disabled = false;
     } catch ( error ) {
       console.error("Trapwright sighting", error);
       for ( const button of actions.querySelectorAll("button") ) button.disabled = false;
