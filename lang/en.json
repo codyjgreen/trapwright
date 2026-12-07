@@ -349,5 +349,14 @@
   "TRAPWRIGHT.Notify.MissedTrigger": "No GM was available to resolve that trap. The GM is told when they are back.",
   "TRAPWRIGHT.Notify.CatchUpFired": "Trapwright: {token} was still in {trap} when you came back, so it has gone off.",
   "TRAPWRIGHT.Notify.CatchUpMissed": "Trapwright: {token} walked into {trap} while no GM was available and has since left it. Resolve it by hand if it should have fired.",
-  "TRAPWRIGHT.Chat.RearmsNextTurn": "This trap rearms on the next combat turn. Outside combat, reset it from the Scene Traps panel to use it again."
+  "TRAPWRIGHT.Chat.RearmsNextTurn": "This trap rearms on the next combat turn. Outside combat, reset it from the Scene Traps panel to use it again.",
+  "TRAPWRIGHT.Settings.NoticeMode.Name": "When a character spots a trap",
+  "TRAPWRIGHT.Settings.NoticeMode.Hint": "Ask me: only the GM is told, with buttons to show the trap to that player, to everyone, or to nobody yet. The others show it straight away.",
+  "TRAPWRIGHT.Settings.NoticeMode.ask": "Ask me first",
+  "TRAPWRIGHT.Settings.NoticeMode.finder": "Show it to whoever spotted it",
+  "TRAPWRIGHT.Settings.NoticeMode.everyone": "Show it to everyone",
+  "TRAPWRIGHT.Settings.DamageMode.Name": "Trap damage",
+  "TRAPWRIGHT.Settings.DamageMode.Hint": "GM applies: the result card shows what each creature takes, and nothing changes until you press Apply. Automatic: damage and conditions go on as soon as the saves are in.",
+  "TRAPWRIGHT.Settings.DamageMode.gm": "GM applies",
+  "TRAPWRIGHT.Settings.DamageMode.auto": "Automatic"
 }

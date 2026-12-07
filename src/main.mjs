@@ -100,6 +100,28 @@ Hooks.once("init", () => {
     choices: { ask: "TRAPWRIGHT.Settings.RollMode.Ask", auto: "TRAPWRIGHT.Settings.RollMode.Auto" },
     default: "ask"
   });
+  game.settings.register(MODULE_ID, "noticeMode", {
+    name: "TRAPWRIGHT.Settings.NoticeMode.Name",
+    hint: "TRAPWRIGHT.Settings.NoticeMode.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      ask: "TRAPWRIGHT.Settings.NoticeMode.ask",
+      finder: "TRAPWRIGHT.Settings.NoticeMode.finder",
+      everyone: "TRAPWRIGHT.Settings.NoticeMode.everyone"
+    },
+    default: "ask"
+  });
+  game.settings.register(MODULE_ID, "damageMode", {
+    name: "TRAPWRIGHT.Settings.DamageMode.Name",
+    hint: "TRAPWRIGHT.Settings.DamageMode.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: { gm: "TRAPWRIGHT.Settings.DamageMode.gm", auto: "TRAPWRIGHT.Settings.DamageMode.auto" },
+    default: "gm"
+  });
   game.settings.register(MODULE_ID, "feedback", {
     name: "TRAPWRIGHT.Settings.Feedback.Name",
     hint: "TRAPWRIGHT.Settings.Feedback.Hint",
