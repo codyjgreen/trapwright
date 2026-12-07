@@ -18,6 +18,7 @@ import { revealTrapRegion } from "./controller/visibility.mjs";
 import { createRegionEventHandler } from "./controller/foundry-events.mjs";
 import { createSaveRequests } from "./controller/save-requests.mjs";
 import { createTrapRelay } from "./controller/socket.mjs";
+import { MISSED_KEY, missedTriggerMessage, planCatchUp, unhandledMissed } from "./controller/missed.mjs";
 import { createTrapController } from "./controller/trap-controller.mjs";
 import { debug } from "./debug.mjs";
 import { createFxDispatcher } from "./fx/dispatcher.mjs";
@@ -160,6 +161,41 @@ Hooks.once("ready", () => {
     await postTrapResult(behavior, results);
     Hooks.callAll("trapwright.triggered", behavior, results);
   };
+  // A trigger no GM could resolve is recorded in a GM-only chat message and caught up later.
+  const recordMissed = (reason, behavior, token) => {
+    if ( !behavior || !token?.actor ) return;
+    const gmIds = game.users.filter(user => user.isGM).map(user => user.id);
+    const record = missedTriggerMessage({ behavior, token, reason, gmIds });
+    record.content = `<p>${foundry.utils.escapeHTML(game.i18n.localize("TRAPWRIGHT.Notify.MissedTrigger"))}</p>`;
+    ChatMessage.implementation.create(record).catch(error => console.error("Trapwright missed trigger", error));
+    ui.notifications.warn(game.i18n.localize("TRAPWRIGHT.Notify.MissedTrigger"));
+  };
+  const catchUp = async () => {
+    if ( !isActiveGM() ) return;
+    const records = unhandledMissed(game.messages.contents);
+    if ( !records.length ) return;
+    const plan = planCatchUp(records, {
+      findBehavior: uuid => fromUuidSync(uuid) ?? null,
+      findToken: uuid => fromUuidSync(uuid) ?? null,
+      isInside: (behavior, token) => tokenInsideTrap(behavior, token),
+      canTrigger: behavior => ["hidden", "revealed"].includes(behavior.system?.state)
+    });
+    const handled = record => record.message.update({ [`flags.${MODULE_ID}.${MISSED_KEY}.handled`]: true }).catch(() => {});
+    for ( const { record, reason } of plan.report ) {
+      await handled(record);
+      const token = fromUuidSync(record.token);
+      const behavior = fromUuidSync(record.behavior);
+      if ( reason === "gone" || !token || !behavior ) continue;
+      ui.notifications.warn(game.i18n.format("TRAPWRIGHT.Notify.CatchUpMissed", { token: token.name, trap: behavior.name }));
+    }
+    for ( const { record, behavior, token } of plan.fire ) {
+      await handled(record);
+      ui.notifications.info(game.i18n.format("TRAPWRIGHT.Notify.CatchUpFired", { token: token.name, trap: behavior.name }));
+      await services.trigger({ behavior, token });
+    }
+  };
+  Hooks.on("createChatMessage", message => { if ( message.flags?.[MODULE_ID]?.[MISSED_KEY] ) void catchUp(); });
+  Hooks.on("userConnected", () => { void catchUp(); });
   // Every client plays the built-in feedback when a trap goes off.
   Hooks.on("updateRegionBehavior", (behavior, changes) => {
     if ( behavior.type !== TRAP_TYPE || !changes.system?.state ) return;
@@ -237,6 +273,11 @@ Hooks.once("ready", () => {
     stopsMovement: () => game.settings.get(MODULE_ID, "stopMovement"),
     teleportTriggers: () => game.settings.get(MODULE_ID, "teleportTriggers"),
     onResult: onTrapResult,
-    onMissed: (reason, behavior, token) => debug("missed trigger", { reason, behavior: behavior.uuid, token: token.uuid })
+    onMissed: (reason, behavior, token) => {
+      debug("missed trigger", { reason, behavior: behavior?.uuid, token: token?.uuid });
+      // Only a miss no GM could answer is recorded; a teleport the world ignores is not one.
+      if ( reason === "noGM" || reason === "timeout" || reason === "error" ) recordMissed(reason, behavior, token);
+    }
   }));
+  void catchUp();
 });

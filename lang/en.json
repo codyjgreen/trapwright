@@ -336,5 +336,8 @@
   "TRAPWRIGHT.Chat.Spent": "This trap is now spent and will not go off again. Reset it from the Scene Traps panel to use it again.",
   "TRAPWRIGHT.Notify.NoAnimations": "Trapwright: trap animations need the Sequencer and JB2A (Free or Patreon) modules enabled in this world. Traps still work without them.",
   "TRAPWRIGHT.Notify.WaitingSave": "Trap sprung: waiting for {user} to roll {actor}'s saving throw.",
+  "TRAPWRIGHT.Notify.MissedTrigger": "No GM was available to resolve that trap. The GM is told when they are back.",
+  "TRAPWRIGHT.Notify.CatchUpFired": "Trapwright: {token} was still in {trap} when you came back, so it has gone off.",
+  "TRAPWRIGHT.Notify.CatchUpMissed": "Trapwright: {token} walked into {trap} while no GM was available and has since left it. Resolve it by hand if it should have fired.",
   "TRAPWRIGHT.Chat.RearmsNextTurn": "This trap rearms on the next combat turn. Outside combat, reset it from the Scene Traps panel to use it again."
 }
