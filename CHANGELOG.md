@@ -1,9 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
-
-- Trap editor: saves, skills, tools, damage types and conditions are drop-down lists with dnd5e's own names instead of codes such as "prc".
-- Scene Traps has a search box once a scene has more than three traps.
+## 0.2.0
 
 - **The Scene Traps panel shows a trap at a glance.** Each row now carries chips for severity, state, who can see it
   and level, a line of key numbers (spot DC, disarm, save or attack, damage, conditions) and icon buttons whose
@@ -37,6 +34,12 @@
   gone off), set it off on the selected token or on everyone in its area, and edit it, without opening Scene Traps.
   Each button says exactly what it will do. They keep their size at any zoom and hide when you zoom far out. New
   per-GM setting **Trap buttons on the map** (on by default).
+- **Scene Traps has a search box** once a scene has more than three traps.
+- **Trap editor drop-downs.** Saves, skills, tools, damage types and conditions are lists with dnd5e's own names
+  instead of codes such as "prc".
+- The party level skips level 0 actors, and tool names use dnd5e's own labels.
+- Premium has no changes in this release; its version number now matches Trapwright's. It still works with
+  Trapwright 0.1.2 or newer.
 
 ## 0.1.2
 

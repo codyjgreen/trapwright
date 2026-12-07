@@ -1,6 +1,6 @@
 # Trapwright Premium
 
-Trapwright Premium is a separate add-on module. It needs Trapwright installed. Premium 0.1.2 needs Trapwright 0.1.2 or newer.
+Trapwright Premium is a separate add-on module. It needs Trapwright installed. Premium 0.2.0 needs Trapwright 0.1.2 or newer; use the same version of both when you can.
 
 ## What it adds
 
