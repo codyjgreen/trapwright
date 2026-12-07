@@ -1,5 +1,7 @@
 # Trapwright
 
+**Guides and help: [the Trapwright wiki](https://github.com/codyjgreen/trapwright/wiki).**
+
 Placeable traps for Foundry VTT. Drop a ready-made trap on the map: it stays hidden, can be spotted, disarmed or
 set off, and handles the saving throws, damage and conditions for you.
 
