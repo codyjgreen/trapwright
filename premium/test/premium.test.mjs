@@ -168,10 +168,14 @@ test("Touch Deck actions list, change and trigger traps without overwriting Touc
     setState: async (...args) => { calls.push(args); return true; },
     trigger: async (...args) => { calls.push(args); return { accepted: true }; }
   };
-  const actions = createTouchDeckActions(api, { scene: () => ({}) });
+  const actions = createTouchDeckActions(api, { scene: () => ({}), selectedTokenId: () => "selected" });
   assert.deepEqual(await actions["trapwright.list"](), { traps: [{ uuid: "B", name: "Pit", region: "Hall",
     state: "hidden", level: 3, fires: 0, presetId: "srd.hidden-pit" }] });
   assert.deepEqual(await actions["trapwright.setState"]({ uuid: "B", state: "reveal" }), { changed: true });
+  assert.deepEqual(await actions["trapwright.trigger"]({ uuid: "B", tokenId: "t" }), { accepted: true });
+  // QA: trigger required a tokenId, so a key with no token did nothing useful.
+  assert.deepEqual(await actions["trapwright.trigger"]({ uuid: "B" }), { accepted: true });
+  assert.deepEqual(calls.at(-1), ["B", { tokenId: "selected" }]);
   assert.deepEqual(await actions["trapwright.trigger"]({ uuid: "B", tokenId: "t" }), { accepted: true });
   await assert.rejects(actions["trapwright.setState"]({ uuid: "B" }), /Missing state/);
   const deck = { actions: { "trapwright.list": "theirs" } };

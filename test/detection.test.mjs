@@ -83,3 +83,24 @@ test("the GM writes selective Region visibility and only whispers after saving t
     ["owner"]
   ]);
 });
+test("a token moved by the GM, or one that is already inside a spent trap, notices nothing", async () => {
+  // QA: passive detection whispered "X notices Trap" on GM staging and after the trap had fired.
+  const { token, region } = scene();
+  const trap = { state: "hidden", detect: { passive: true, skill: "prc", dc: 14, range: 5 }, revealedTo: [], revealedAll: false };
+  region.behaviors = [{ type: "trapwright.trap", system: trap }];
+  const notices = [];
+  const check = createPassiveDetection({
+    isActiveGM: () => true, getOwners: () => [{ id: "owner" }],
+    adapter: { getPassive: () => 20 },
+    controller: { async notice(request) { notices.push(request); } }
+  });
+  await check(token, {}, { byGM: true });
+  assert.deepEqual(notices, [], "the GM staging a token is not a player noticing a trap");
+  trap.state = "spent";
+  await check(token, {});
+  assert.deepEqual(notices, [], "a trap that has already gone off is not noticed");
+  trap.state = "hidden";
+  await check(token, {});
+  assert.equal(notices.length, 1);
+});
+

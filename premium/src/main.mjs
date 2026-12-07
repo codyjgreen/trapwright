@@ -119,7 +119,9 @@ Hooks.once("trapwright.ready", api => {
   const openChest = createChestHandler({
     isActiveGM, api, moduleId: MODULE_ID, resolve: uuid => fromUuid(uuid),
     notify: (outcome, { token }) => ChatMessage.implementation.create({
-      content: game.i18n.format(`TRAPWRIGHT_PREMIUM.Chest.Outcome.${outcome}`, { name: foundry.utils.escapeHTML(token.name) })
+      content: game.i18n.format(`TRAPWRIGHT_PREMIUM.Chest.Outcome.${outcome}`, { name: foundry.utils.escapeHTML(token.name) }),
+      // The chest's trap is hidden, so what happened to it is for the GM only.
+      whisper: ChatMessage.implementation.getWhisperRecipients("GM").map(user => user.id)
     })
   });
   Hooks.on("createChatMessage", (message, _options, userId) => {

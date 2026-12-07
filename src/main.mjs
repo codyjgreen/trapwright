@@ -10,6 +10,7 @@ import { handleTrapActionRequest, sendTrapAction } from "./controller/action-req
 import { createTrapActions } from "./controller/trap-actions.mjs";
 import { installTrapMarkers } from "./ui/markers.mjs";
 import { SceneTraps } from "./ui/scene-traps.mjs";
+import { debounce } from "./ui/debounce.mjs";
 import { renderTrapActions } from "./ui/token-hud.mjs";
 import { findAreaTargets, tokenInsideTrap } from "./controller/area-targets.mjs";
 import { createDoorTriggers } from "./controller/door-triggers.mjs";
@@ -220,10 +221,14 @@ Hooks.once("ready", () => {
     if ( outcome.accepted ) await onTrapResult(behavior, outcome.results);
     return outcome;
   };
-  Hooks.on("canvasReady", () => { if ( sceneTraps.rendered ) void sceneTraps.render(); });
-  Hooks.on("updateRegionBehavior", behavior => {
-    if ( sceneTraps.rendered && behavior.type === TRAP_TYPE ) void sceneTraps.render();
-  });
+  // One render for a burst of changes: "Reveal all" on 151 traps used to re-render 151 times.
+  const refreshList = debounce(() => { if ( sceneTraps.rendered ) void sceneTraps.render(); }, 100);
+  Hooks.on("canvasReady", refreshList);
+  Hooks.on("updateRegionBehavior", behavior => { if ( behavior.type === TRAP_TYPE ) refreshList(); });
+  // The list also went stale when a trap was added, deleted or pasted (QA).
+  for ( const hook of ["createRegion", "deleteRegion", "createRegionBehavior", "deleteRegionBehavior"] ) {
+    Hooks.on(hook, () => refreshList());
+  }
   installTrapMarkers();
   const executeTrapAction = createTrapActions({
     isActiveGM, adapter: dnd5eAdapter, controller,
@@ -242,7 +247,7 @@ Hooks.once("ready", () => {
     controller
   });
   const pendingDetection = new WeakMap();
-  Hooks.on("updateToken", (token, changes) => {
+  Hooks.on("updateToken", (token, changes, _options, userId) => {
     if ( !isActiveGM() || !["x", "y", "elevation", "level"].some(key => Object.hasOwn(changes, key)) ) return;
 
     const pending = pendingDetection.get(token);
@@ -256,7 +261,8 @@ Hooks.once("ready", () => {
       pendingDetection.delete(token);
       // During split moves Foundry reports the new waypoint in the hook while the
       // token document can still expose its animation origin.
-      detectNearby(token, position).catch(error => console.error("Trapwright passive detection", error));
+      const byGM = game.users.get(userId)?.isGM === true;
+      detectNearby(token, position, { byGM }).catch(error => console.error("Trapwright passive detection", error));
     });
   });
   const onWallUpdate = createDoorTriggers({

@@ -37,8 +37,9 @@ export function distanceToTrap(token, region, range, position = {}) {
 
 /** Check only on the active GM and group reveals so shared owners get one update. */
 export function createPassiveDetection({ isActiveGM, adapter, getOwners, controller }) {
-  return async function check(token, position) {
-    if ( !isActiveGM() || token.hidden || !token.actor || !token.parent ) return;
+  return async function check(token, position, { byGM = false } = {}) {
+    // A token the GM is staging into place is not a player walking up to a trap.
+    if ( !isActiveGM() || byGM || token.hidden || !token.actor || !token.parent ) return;
     const owners = getOwners(token.actor);
     if ( !owners.length ) return;
     const skillTotals = new Map();

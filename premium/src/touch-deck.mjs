@@ -1,5 +1,8 @@
 /** Touch Deck actions for traps. Touch Deck calls handler(params) on the GM client and sends back the result. */
-export function createTouchDeckActions(api, { scene = () => globalThis.canvas?.scene } = {}) {
+export function createTouchDeckActions(api, {
+  scene = () => globalThis.canvas?.scene,
+  selectedTokenId = () => globalThis.canvas?.tokens?.controlled?.[0]?.id
+} = {}) {
   const describe = behavior => ({
     uuid: behavior.uuid, name: behavior.name, region: behavior.region?.name,
     state: behavior.system.state, level: behavior.system.level, fires: behavior.system.fires,
@@ -17,7 +20,9 @@ export function createTouchDeckActions(api, { scene = () => globalThis.canvas?.s
       changed: await api.setState(need(params.uuid, "uuid"), need(params.state, "state"))
     }),
     "trapwright.trigger": async params => {
-      const outcome = await api.trigger(need(params.uuid, "uuid"), { tokenId: params.tokenId });
+      // Fall back to the token the GM has selected, so a key does not need a token id.
+      const tokenId = params.tokenId || selectedTokenId();
+      const outcome = await api.trigger(need(params.uuid, "uuid"), { tokenId });
       return { accepted: outcome.accepted === true };
     }
   };
