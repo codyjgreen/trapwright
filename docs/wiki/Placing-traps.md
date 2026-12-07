@@ -10,7 +10,8 @@ Only the GM can place traps.
 ## Pick a trap
 
 - **Search presets** finds a trap by name.
-- **Party level** sets how strong the trap is. Damage and difficulty go up with level.
+- **Party level** sets how strong the trap is. Damage and difficulty go up with level. It starts at the average level of your players' characters, and remembers what you last chose on this computer.
+- Each card shows the trap's numbers at that level: the DC to spot it, how to disarm it, the save or attack, the damage, its size in squares, who it hits and whether it resets.
 - **Severity** filters by **Nuisance** (annoying, rarely deadly) or **Deadly**.
 - **Pack** filters by where the trap comes from: the free starter traps, or a [Premium](Trapwright-Premium) pack.
 
