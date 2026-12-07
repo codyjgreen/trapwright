@@ -11,9 +11,22 @@ import { openConstellation } from "./constellation-ui.mjs";
 import { openGenerator } from "./generator-ui.mjs";
 import { createPlateHandler, MODULE_ID, PUZZLE_TYPE, PuzzlePlateBehaviorType, relockPuzzles, setPlateHandler } from "./puzzle.mjs";
 import { createTouchDeckActions, installTouchDeckActions } from "./touch-deck.mjs";
+import { installToolbar } from "./toolbar.mjs";
 
 const TRAP_TYPE = "trapwright.trap";
 const isActiveGM = () => game.users.activeGM?.isSelf === true;
+
+// The scene controls are built from every hook registered so far, so this has to be registered
+// now rather than from "trapwright.ready" (which the core fires after its presets have loaded).
+let coreApi;
+installToolbar({
+  api: () => coreApi,
+  open: {
+    generator: api => openGenerator(api),
+    chest: api => openChestDialog(api),
+    constellation: api => openConstellation(api)
+  }
+});
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "fxmaster", {
@@ -29,6 +42,7 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("trapwright.ready", api => {
+  coreApi = api;
   // FX Master particles in the trap area, added on the active GM as the trap goes off.
   const fxmasterActive = () => game.modules.get("fxmaster")?.active === true
     && !!CONFIG.RegionBehavior.dataModels[FXMASTER_TYPE] && game.settings.get(MODULE_ID, "fxmaster");
@@ -105,30 +119,6 @@ Hooks.once("trapwright.ready", api => {
   const touchDeck = game.modules.get("foundry-touch-deck");
   if ( touchDeck?.active ) installTouchDeckActions(touchDeck.api, createTouchDeckActions(api));
 
-  Hooks.on("getSceneControlButtons", controls => {
-    if ( !game.user.isGM || !controls.regions ) return;
-    controls.regions.tools.trapwrightGenerator = {
-      name: "trapwrightGenerator",
-      title: "TRAPWRIGHT_PREMIUM.Generator.Title",
-      icon: "fa-solid fa-dice",
-      button: true,
-      onChange: () => openGenerator(api)
-    };
-    controls.regions.tools.trapwrightChest = {
-      name: "trapwrightChest",
-      title: "TRAPWRIGHT_PREMIUM.Chest.Title",
-      icon: "fa-solid fa-box-open",
-      button: true,
-      onChange: () => openChestDialog(api)
-    };
-    controls.regions.tools.trapwrightConstellation = {
-      name: "trapwrightConstellation",
-      title: "TRAPWRIGHT_PREMIUM.Constellation.Title",
-      icon: "fa-solid fa-star",
-      button: true,
-      onChange: () => openConstellation(api)
-    };
-  });
   ui.controls?.render();
 });
 
