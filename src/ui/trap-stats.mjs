@@ -64,9 +64,11 @@ export function visibilityKind(trap) {
 export function trapChips(trap, labels = {}) {
   const { severity = identity, state = identity } = labels;
   const seen = visibilityKind(trap);
+  // An armed trap's state (hidden or revealed) is what the visibility chip already says.
+  const armed = trap.state === "hidden" || trap.state === "revealed";
   return [
     { kind: "severity", text: severity(trap.severity), value: trap.severity },
-    { kind: "state", text: state(trap.state), value: trap.state },
+    ...armed ? [] : [{ kind: "state", text: state(trap.state), value: trap.state }],
     { kind: "visibility", text: seen.kind, value: seen.kind, count: seen.count },
     { kind: "level", text: String(trap.level), value: trap.level }
   ];

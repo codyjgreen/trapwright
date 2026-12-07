@@ -75,8 +75,11 @@ test("the visibility chip counts who can see the trap", () => {
 test("the chips carry severity, state, visibility and level", () => {
   const chips = trapChips(trap, { ...labels, state: key => key, severity: key => key });
   assert.deepEqual(chips.map(chip => [chip.kind, chip.text]), [
-    ["severity", "deadly"], ["state", "hidden"], ["visibility", "none"], ["level", "5"]
+    ["severity", "deadly"], ["visibility", "none"], ["level", "5"]
   ]);
+  const spent = trapChips({ ...trap, state: "spent" }, { ...labels, state: key => key, severity: key => key });
+  assert.deepEqual(spent.map(chip => chip.kind), ["severity", "state", "visibility", "level"],
+    "a trap that is not armed says so");
 });
 
 test("who a trap affects, how big it is and whether it resets", () => {
