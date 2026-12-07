@@ -2,6 +2,8 @@
 
 ## 0.2.0 (unreleased)
 
+- Scene Traps has a search box once a scene has more than three traps.
+
 - **The Scene Traps panel shows a trap at a glance.** Each row now carries chips for severity, state, who can see it
   and level, a line of key numbers (spot DC, disarm, save or attack, damage, conditions) and icon buttons whose
   tooltips say exactly what they will do, such as "Set off Hidden Pit on the selected token". Only the buttons that

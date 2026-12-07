@@ -40,6 +40,8 @@
   "TRAPWRIGHT.SceneTraps.Empty": "This scene has no traps.",
   "TRAPWRIGHT.SceneTraps.RevealAll": "Reveal all",
   "TRAPWRIGHT.SceneTraps.HideAll": "Hide all",
+  "TRAPWRIGHT.SceneTraps.Search": "Find a trap by name",
+  "TRAPWRIGHT.SceneTraps.NoMatch": "No trap on this scene matches that name.",
   "TRAPWRIGHT.SceneTraps.Level": "Level {level}",
   "TRAPWRIGHT.SceneTraps.Fires": "Fired {fires}",
   "TRAPWRIGHT.SceneTraps.Pan": "Pan to",

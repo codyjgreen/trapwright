@@ -13,13 +13,17 @@
     {{/each}}
   </div>
   {{#if traps.length}}
+  {{#if showSearch}}
+  <input type="search" name="search" class="trapwright-trap-search" value="{{search}}"
+    placeholder="{{localize "TRAPWRIGHT.SceneTraps.Search"}}" aria-label="{{localize "TRAPWRIGHT.SceneTraps.Search"}}">
+  {{/if}}
   <div class="trapwright-actions-row">
     <button type="button" data-action="manageAll" data-operation="reveal">{{localize "TRAPWRIGHT.SceneTraps.RevealAll"}}</button>
     <button type="button" data-action="manageAll" data-operation="hide">{{localize "TRAPWRIGHT.SceneTraps.HideAll"}}</button>
   </div>
   <ul class="trapwright-trap-list">
     {{#each traps}}
-    <li data-trap="{{uuid}}">
+    <li data-trap="{{uuid}}" data-name="{{name}}">
       <div class="trapwright-trap-summary">
         <strong>{{name}}</strong>
         <span class="trapwright-chips">
@@ -40,6 +44,7 @@
     </li>
     {{/each}}
   </ul>
+  <p class="trapwright-no-match" hidden>{{localize "TRAPWRIGHT.SceneTraps.NoMatch"}}</p>
   {{else}}
   <p>{{localize "TRAPWRIGHT.SceneTraps.Empty"}}</p>
   {{/if}}

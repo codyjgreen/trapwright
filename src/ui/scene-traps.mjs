@@ -70,6 +70,7 @@ export class SceneTraps extends HandlebarsApplicationMixin(ApplicationV2) {
     this.postResult = postResult;
     this.getRegistry = getRegistry;
     this.editors = new WeakMap();
+    this.search = "";
   }
 
   async _prepareContext(options) {
@@ -118,7 +119,33 @@ export class SceneTraps extends HandlebarsApplicationMixin(ApplicationV2) {
         actions
       };
     });
+    context.search = this.search;
+    context.showSearch = context.traps.length > 3;
     return context;
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    const input = this.element.querySelector("[name=search]");
+    if ( !input ) return;
+    input.addEventListener("input", () => {
+      this.search = input.value;
+      this.#filter();
+    });
+    this.#filter();
+  }
+
+  /** Hide the rows whose name doesn't contain the search text. */
+  #filter() {
+    const search = this.search.trim().toLocaleLowerCase();
+    let shown = 0;
+    for ( const row of this.element.querySelectorAll(".trapwright-trap-list > li") ) {
+      const match = !search || row.dataset.name.toLocaleLowerCase().includes(search);
+      row.hidden = !match;
+      if ( match ) shown++;
+    }
+    const none = this.element.querySelector(".trapwright-no-match");
+    if ( none ) none.hidden = shown > 0;
   }
 
   static async #onSetMode(_event, button) {

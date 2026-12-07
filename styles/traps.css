@@ -168,3 +168,13 @@
   margin-top: 0.5rem;
   padding-top: 0.5rem;
 }
+
+.trapwright-trap-search {
+  width: 100%;
+  margin-block: 0.5rem 0.25rem;
+}
+
+.trapwright-no-match {
+  margin: 0.5rem 0;
+  color: var(--color-text-secondary, #999);
+}
