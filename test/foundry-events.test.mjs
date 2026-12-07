@@ -117,3 +117,22 @@ test("teleports are skipped unless the world allows them, and then fire without 
     if ( !allowed ) assert.ok(missed.includes("teleport"));
   }
 });
+
+test("an area trap that also fires on turn start counts a whole round, not each turn", async () => {
+  // QA: Blade Pendulum Hall fired at every occupant's turn start and hit all of them each time,
+  // so Ild was hit on his own turn and again on Pocket's turn in the same round.
+  const keys = [];
+  const { connect } = world();
+  const gm = connect("gm", { async trigger({ event, onAccepted }) { keys.push(event.turnKey); onAccepted("resume"); } }, {
+    combatFor: () => ({ id: "c1", round: 3, turn: 0, started: true })
+  });
+  const area = { ...behavior, system: { ...behavior.system, effectArea: { mode: "trigger" }, trigger: { kind: "enter", alsoOnTurnStart: true } } };
+  const token = { uuid: "Scene.s.Token.t", actor: {} };
+  await gm.handler(area, { name: "tokenTurnStart", user: { id: "gm", isSelf: true }, data: { token } });
+  assert.deepEqual(keys, [JSON.stringify(["c1", 3])], "one key for the whole round");
+
+  // A trap that only ever hits the creature whose turn it is keeps the per-turn key.
+  const solo = { ...behavior, system: { ...behavior.system, effectArea: { mode: "triggerer" }, trigger: { kind: "turnStart" } } };
+  await gm.handler(solo, { name: "tokenTurnStart", user: { id: "gm", isSelf: true }, data: { token } });
+  assert.deepEqual(keys.at(-1), JSON.stringify(["c1", 3, 0]));
+});

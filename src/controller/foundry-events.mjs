@@ -13,9 +13,15 @@ export function createRegionEventHandler({
 }) {
   const lastTurns = new WeakMap();
 
-  function turnFor(token) {
+  /**
+   * The key a firing is counted against. An area trap that fires on turn start has already hit
+   * everyone in the room, so it counts once per round; a trap that only checks the creature whose
+   * turn it is keeps counting per turn.
+   */
+  function turnFor(token, { round = false } = {}) {
     const combat = combatFor(token);
-    return combat?.started ? JSON.stringify([combat.id, combat.round, combat.turn]) : null;
+    if ( !combat?.started ) return null;
+    return JSON.stringify(round ? [combat.id, combat.round] : [combat.id, combat.round, combat.turn]);
   }
 
   async function trigger(behavior, token, kind, turnKey, reply) {
@@ -41,7 +47,8 @@ export function createRegionEventHandler({
     if ( !token?.actor || behavior.disabled ) return;
 
     if ( event.name === "tokenTurnStart" && isActiveGM() ) {
-      return trigger(behavior, token, "turnStart", turnFor(token));
+      const area = behavior.system.effectArea?.mode !== "triggerer";
+      return trigger(behavior, token, "turnStart", turnFor(token, { round: area }));
     }
     if ( event.name !== "tokenEnter" || !movement?.id ) return;
     if ( isTeleport(movement, movementActions) && !teleportTriggers() ) {
