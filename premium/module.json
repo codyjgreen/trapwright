@@ -2,7 +2,7 @@
   "id": "trapwright-premium",
   "title": "Trapwright Premium",
   "description": "Premium add-on for Trapwright: curated trap effects, monthly trap packs, puzzle plates, constellation floors, trapped chests, chained traps, a random trap generator and Touch Deck actions. Requires the free Trapwright module.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "compatibility": { "minimum": "14", "verified": "14.370" },
   "authors": [{ "name": "Cody Green", "url": "https://github.com/codyjgreen" }],
   "esmodules": ["src/main.mjs"],
