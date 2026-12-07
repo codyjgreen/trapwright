@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createPresetRegistry } from "../src/core/presets.mjs";
-import { placeTrap, trapRegionData } from "../src/region/placement.mjs";
+import { placeTrap, snapToGridVertex, trapRegionData } from "../src/region/placement.mjs";
 
 const starter = JSON.parse(readFileSync(new URL("../presets/original/slick-floor.json", import.meta.url)));
 
@@ -51,4 +51,14 @@ test("drawn rectangles normalize drag direction and convert pixels to grid dimen
   assert.deepEqual(rectangleFromPoints({ x: 500, y: 450 }, { x: 200, y: 250 }, 100),
     { x: 200, y: 250, w: 3, h: 2 });
   assert.equal(rectangleFromPoints({ x: 200, y: 250 }, { x: 200, y: 400 }, 100), undefined);
+});
+
+test("a placed trap's origin is snapped to a grid vertex", () => {
+  // QA: holding Shift to place several traps also turned off Foundry's snapping, so traps landed at
+  // fractional coordinates (620.00004, 1829.99996), and a mid-square click straddled two squares.
+  assert.deepEqual(snapToGridVertex({ x: 620.00004, y: 1829.99996 }, 100), { x: 600, y: 1800 });
+  assert.deepEqual(snapToGridVertex({ x: 350, y: 1850 }, 100), { x: 400, y: 1900 }, "mid-square clicks snap to a corner");
+  assert.deepEqual(snapToGridVertex({ x: 250, y: 250 }, 100), { x: 300, y: 300 });
+  assert.deepEqual(snapToGridVertex({ x: 12.5, y: 40 }, 0), { x: 12.5, y: 40 }, "no grid, no snapping");
+  assert.deepEqual(snapToGridVertex({ x: 12.5, y: 40 }, undefined), { x: 12.5, y: 40 });
 });

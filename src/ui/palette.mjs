@@ -1,7 +1,7 @@
 import { startTrapDrawing } from "./draw-placement.mjs";
 import { TRAP_ICON } from "../config.mjs";
 import { isTrapLevel } from "../core/scaling.mjs";
-import { presetSeverity, trapRegionData } from "../region/placement.mjs";
+import { presetSeverity, snapToGridVertex, trapRegionData } from "../region/placement.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const PREFIX = "TRAPWRIGHT.Palette";
@@ -110,7 +110,9 @@ export class TrapPalette extends HandlebarsApplicationMixin(ApplicationV2) {
           preConfirm: ({ event }) => { repeat = event.shiftKey; }
         });
         if ( !placed || !canvas.ready || canvas.scene !== scene ) break;
-        const { x, y } = placed.shapes[0];
+        // Foundry's preview can leave the shape off-grid (Shift is its "no snap" modifier, which is
+        // also what repeats the placement here), so the origin is snapped before the trap is built.
+        const { x, y } = snapToGridVertex(placed.shapes[0], scene.grid.size);
         await scene.createEmbeddedDocuments("Region", [trapRegionData(preset, { ...options, x, y })]);
       } while ( repeat && canvas.ready && canvas.scene === scene );
     } finally {

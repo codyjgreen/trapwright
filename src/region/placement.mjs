@@ -8,6 +8,16 @@ export function presetSeverity(preset, level) {
 }
 
 /**
+ * Snap a trap's top-left corner to a grid vertex. Foundry's own preview snaps to cell centres as
+ * well as corners, and holding Shift to place several traps switches its snapping off entirely,
+ * so a trap could land straddling two squares or at a fractional coordinate.
+ */
+export function snapToGridVertex({ x, y }, gridSize) {
+  if ( !Number.isFinite(gridSize) || gridSize <= 0 ) return { x, y };
+  return { x: Math.round(x / gridSize) * gridSize, y: Math.round(y / gridSize) * gridSize };
+}
+
+/**
  * Build the behavior data from the parts applicable to a live trap.
  * @param {object} preset
  * @param {number} level
