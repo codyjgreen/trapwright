@@ -82,6 +82,8 @@ export function validatePreset(preset) {
   for ( const key of ["icon", "sound", "text"] ) {
     if ( Object.hasOwn(preset, key) ) check(preset[key], key, string);
   }
+  // Optional: place the trap already revealed to everyone.
+  if ( Object.hasOwn(preset, "visibleAtStart") ) check(preset.visibleAtStart, "visibleAtStart", boolean);
 
   if ( !Object.hasOwn(preset, "scaling") ) return errors;
   if ( !Array.isArray(preset.scaling) ) return [...errors, "scaling"];

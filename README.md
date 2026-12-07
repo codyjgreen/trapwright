@@ -61,7 +61,7 @@ particles in the trap area.
 |---|---|
 | `listPresets()` | Every registered preset, with the pack it came from |
 | `registerPresets(packName, presets)` | Add presets (validated) |
-| `placeTrap(scene, presetId, { x, y, w, h, level })` | Place a trap (GM) |
+| `placeTrap(scene, presetId, { x, y, w, h, level, visible })` | Place a trap (GM). `visible: true` places it revealed to everyone instead of hidden |
 | `listTraps(scene)` | Trap behaviors on a scene |
 | `trigger(trapOrUuid, { token \| tokenId })` | Set off a trap as if the token did (active GM) |
 | `setState(trapOrUuid, "arm" \| "disarm" \| "reveal" \| "hide" \| "reset")` | Change a trap's state (active GM) |

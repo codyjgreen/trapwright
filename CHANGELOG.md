@@ -8,6 +8,9 @@
 - **Who sets off traps.** New world setting **Who sets off traps**: *Player characters only* (the default, meaning an
   actor a player owns or a dnd5e character) or *Every creature*. It covers walking in, turn start and Interact;
   GM triggers, chained traps and `api.trigger` always work.
+- **Visible from the start.** A trap can now be placed already revealed to everyone instead of hidden. New per-trap
+  option **Visible from the start** (editor, Basics tab), an optional `visibleAtStart` boolean on a preset, and a
+  `visible` option on `api.placeTrap`.
 
 ## 0.1.2
 

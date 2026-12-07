@@ -1,4 +1,4 @@
-import { EFFECT_AREA_MODES, TRAP_TYPE } from "../config.mjs";
+import { EFFECT_AREA_MODES, TRAP_STATES, TRAP_TYPE } from "../config.mjs";
 import { sceneShapeFromPreset } from "../core/geometry.mjs";
 import { scalePreset } from "../core/scaling.mjs";
 
@@ -25,7 +25,7 @@ export function snapToGridVertex({ x, y }, gridSize) {
  * @param {{x: number, y: number}} [placement.origin]  The trap's top-left corner in scene pixels.
  * @param {number} [placement.pixelsPerFoot]
  */
-export function presetBehaviorData(preset, level, { origin = { x: 0, y: 0 }, pixelsPerFoot = 20 } = {}) {
+export function presetBehaviorData(preset, level, { origin = { x: 0, y: 0 }, pixelsPerFoot = 20, visible } = {}) {
   const scaled = scalePreset(preset, level);
   const system = { presetId: preset.id, level, severity: presetSeverity(preset, level) };
   for ( const key of ["trigger", "effectArea", "save", "attack", "damage", "conditions", "detect", "disarm", "reset"] ) {
@@ -35,22 +35,32 @@ export function presetBehaviorData(preset, level, { origin = { x: 0, y: 0 }, pix
     system.effectArea.shape = sceneShapeFromPreset(system.effectArea.shape, origin, pixelsPerFoot);
   }
   system.revealOnTrigger = scaled.afterTrigger?.revealToAll === true;
+  // A preset can ask to start visible, and the placement options can override it either way.
+  const visibleAtStart = visible ?? preset.visibleAtStart === true;
+  system.visibleAtStart = visibleAtStart;
+  if ( visibleAtStart ) {
+    system.state = TRAP_STATES.REVEALED;
+    system.revealedAll = true;
+  }
   return system;
 }
 
 /** Create the Region and its Trap behavior together in a single document write. */
 export function trapRegionData(preset, {
   x = 0, y = 0, w = preset.defaultSize.w, h = preset.defaultSize.h, level = 1,
-  gridSize, gridDistance = 5, levelId, visibility
+  gridSize, gridDistance = 5, levelId, visibility, visible
 }) {
   if ( ![x, y, w, h, gridSize, gridDistance].every(Number.isFinite) || w <= 0 || h <= 0 || gridSize <= 0
     || gridDistance <= 0 ) {
     throw new RangeError("Trap positions and sizes must describe a valid rectangle.");
   }
-  const system = presetBehaviorData(preset, level, { origin: { x, y }, pixelsPerFoot: gridSize / gridDistance });
+  const system = presetBehaviorData(preset, level, { origin: { x, y }, pixelsPerFoot: gridSize / gridDistance, visible });
+  // Everyone can see a trap that starts revealed, so its Region is not GM-only.
+  const shown = system.visibleAtStart && visibility === CONST.REGION_VISIBILITY.GAMEMASTER
+    ? CONST.REGION_VISIBILITY.ALWAYS : visibility;
   return {
     name: preset.name,
-    visibility,
+    visibility: shown,
     levels: levelId ? [levelId] : [],
     shapes: [{ type: "rectangle", x, y, width: w * gridSize, height: h * gridSize, anchorX: 0, anchorY: 0 }],
     behaviors: [{ type: TRAP_TYPE, name: preset.name, system }]

@@ -214,6 +214,9 @@
       "state": {
         "label": "TRAPWRIGHT.Label.State"
       },
+      "visibleAtStart": {
+        "label": "TRAPWRIGHT.Label.VisibleAtStart"
+      },
       "revealedTo": {
         "label": "TRAPWRIGHT.Label.RevealedTo",
         "element": {
@@ -282,6 +285,7 @@
   "TRAPWRIGHT.Label.ResetKind": "Resets",
   "TRAPWRIGHT.Label.ResetMaxFires": "Maximum times it can fire (0 = no limit)",
   "TRAPWRIGHT.Label.State": "State",
+  "TRAPWRIGHT.Label.VisibleAtStart": "Visible from the start",
   "TRAPWRIGHT.Label.RevealedTo": "Revealed to",
   "TRAPWRIGHT.Label.RevealedAll": "Revealed to everyone",
   "TRAPWRIGHT.Label.RevealOnTrigger": "Reveal to everyone when triggered",

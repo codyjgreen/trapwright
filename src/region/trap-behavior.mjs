@@ -122,6 +122,8 @@ export class TrapRegionBehaviorType extends foundry.data.regionBehaviors.RegionB
       }),
 
       state: new StringField({ required: true, choices: choices(TRAP_STATES, "state"), initial: TRAP_STATES.HIDDEN }),
+      // Placed already revealed to everyone (an open pit, a visible pressure plate).
+      visibleAtStart: new BooleanField({ initial: false }),
       // Ids of the users who can see the trap, plus `revealedAll` for "everyone".
       revealedTo: new ArrayField(new StringField({ required: true, blank: false })),
       revealedAll: new BooleanField({ initial: false }),

@@ -53,7 +53,7 @@ test("the schema holds every field of the trap data model", () => {
     "disarm", "disarm.kind", "disarm.skill", "disarm.tool", "disarm.dc", "disarm.failBy",
     "disarm.failTriggers", "disarm.hint",
     "reset", "reset.kind", "reset.maxFires",
-    "state", "revealedTo", "revealedAll", "revealOnTrigger", "fires", "lastFiredTurn", "notes"
+    "state", "visibleAtStart", "revealedTo", "revealedAll", "revealOnTrigger", "fires", "lastFiredTurn", "notes"
   ];
   assert.deepEqual(fieldPaths(schema).sort(), expected.sort());
 });

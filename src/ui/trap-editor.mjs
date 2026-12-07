@@ -1,16 +1,11 @@
 import { TRAP_STATES } from "../config.mjs";
 import { presetBehaviorData } from "../region/placement.mjs";
 import { tabForProblem, validateTrapSystem } from "../core/trap-validity.mjs";
+import { EDITOR_SECTIONS } from "./editor-sections.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const PREFIX = "TRAPWRIGHT.Editor";
-const SECTIONS = {
-  basics: ["level", "severity"],
-  trigger: ["trigger"],
-  detection: ["detect", "disarm"],
-  effect: ["effectArea.mode", "save", "attack"],
-  reset: ["reset", "revealOnTrigger"]
-};
+const SECTIONS = EDITOR_SECTIONS;
 const PRESET_FIELDS = ["presetId", ...Object.values(SECTIONS).flat().filter(path => path !== "effectArea.mode"),
   "effectArea", "damage", "conditions", "revealOnTrigger"];
 
