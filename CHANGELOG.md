@@ -5,6 +5,9 @@
 - **Walls block spotting traps.** A character now has to be able to see part of a trap to notice it, with a passive
   check or with Search/Study, so a wall or a closed door in the way hides it (an open door does not). New world
   setting **Walls block spotting traps** (on by default).
+- **Who sets off traps.** New world setting **Who sets off traps**: *Player characters only* (the default, meaning an
+  actor a player owns or a dnd5e character) or *Every creature*. It covers walking in, turn start and Interact;
+  GM triggers, chained traps and `api.trigger` always work.
 
 ## 0.1.2
 

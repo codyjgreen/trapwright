@@ -13,7 +13,7 @@ export const ENTRY_WINDOW_MS = 5000;
 
 export function createRegionEventHandler({
   relay, controller, activeGM, isActiveGM, combatFor, stopsMovement, onMissed, onResult,
-  teleportTriggers = () => false, movementActions
+  teleportTriggers = () => false, movementActions, canTriggerToken = () => true
 }) {
   const lastTurns = new WeakMap();
   // Every creature that walked into this trap recently. Their documents can still read as outside
@@ -71,6 +71,8 @@ export function createRegionEventHandler({
   return function onRegionEvent(behavior, event) {
     const { token, movement } = event.data ?? {};
     if ( !token?.actor || behavior.disabled ) return;
+    // The world decides which creatures can set traps off (player characters only by default).
+    if ( !canTriggerToken(token) ) return;
 
     if ( event.name === "tokenTurnStart" && isActiveGM() ) {
       const area = behavior.system.effectArea?.mode !== "triggerer";

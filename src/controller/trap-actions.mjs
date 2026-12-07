@@ -47,7 +47,7 @@ export function nearbyInteractTraps(token) {
   return found.sort((a, b) => a.distance - b.distance).map(entry => entry.behavior);
 }
 
-export function createTrapActions({ isActiveGM, adapter, controller, confirmItem, onOutcome, onResult, canSee }) {
+export function createTrapActions({ isActiveGM, adapter, controller, confirmItem, onOutcome, onResult, canSee, canTriggerToken = () => true }) {
   const busy = new Set();
 
   async function search(token, user, action) {
@@ -113,6 +113,10 @@ export function createTrapActions({ isActiveGM, adapter, controller, confirmItem
   }
 
   async function interact(token, user) {
+    if ( !canTriggerToken(token) ) {
+      if ( isActiveGM() ) await onOutcome({ token, user, action: INTERACT_ACTION, status: "nothingHappens" });
+      return;
+    }
     for ( const behavior of nearbyInteractTraps(token) ) {
       if ( !isActiveGM() ) return;
       const outcome = await controller.trigger({ behavior, token, event: { type: "trigger", kind: TRIGGER_KINDS.INTERACT } });

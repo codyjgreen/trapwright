@@ -16,6 +16,7 @@ import { findAreaTargets, tokenInsideTrap } from "./controller/area-targets.mjs"
 import { createDoorTriggers } from "./controller/door-triggers.mjs";
 import { createPassiveDetection } from "./controller/detection.mjs";
 import { createSightChecker } from "./controller/sight.mjs";
+import { canSetOffTrap, TRIGGER_WHO_MODES } from "./core/trigger-who.mjs";
 import { revealTrapRegion } from "./controller/visibility.mjs";
 import { createRegionEventHandler } from "./controller/foundry-events.mjs";
 import { createSaveRequests } from "./controller/save-requests.mjs";
@@ -77,6 +78,18 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: true
+  });
+  game.settings.register(MODULE_ID, "triggerWho", {
+    name: "TRAPWRIGHT.Settings.TriggerWho.Name",
+    hint: "TRAPWRIGHT.Settings.TriggerWho.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      [TRIGGER_WHO_MODES.PLAYERS]: "TRAPWRIGHT.Settings.TriggerWho.players",
+      [TRIGGER_WHO_MODES.ALL]: "TRAPWRIGHT.Settings.TriggerWho.all"
+    },
+    default: TRIGGER_WHO_MODES.PLAYERS
   });
 
   game.settings.register(MODULE_ID, "rollMode", {
@@ -242,9 +255,10 @@ Hooks.once("ready", () => {
   // Walls block spotting when the world setting is on; a missing wall backend never hides a trap.
   const seesTrap = createSightChecker();
   const canSee = (origin, region) => !game.settings.get(MODULE_ID, "wallsBlockSpotting") || seesTrap(origin, region);
+  const canTriggerToken = token => canSetOffTrap(token, game.settings.get(MODULE_ID, "triggerWho"));
   const executeTrapAction = createTrapActions({
     isActiveGM, adapter: dnd5eAdapter, controller,
-    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome, onResult: onTrapResult, canSee
+    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome, onResult: onTrapResult, canSee, canTriggerToken
   });
   Hooks.on("createChatMessage", (message, _options, userId) => {
     handleTrapActionRequest(message, userId, executeTrapAction)
@@ -280,7 +294,8 @@ Hooks.once("ready", () => {
   const onWallUpdate = createDoorTriggers({
     isActiveGM, controller, onResult: onTrapResult,
     getUser: id => game.users.get(id),
-    openState: CONST.WALL_DOOR_STATES.OPEN
+    openState: CONST.WALL_DOOR_STATES.OPEN,
+    canTriggerToken
   });
   Hooks.on("updateWall", (wall, changes, _options, userId) => {
     onWallUpdate(wall, changes, userId).catch(error => console.error("Trapwright door trap", error));
@@ -290,6 +305,7 @@ Hooks.once("ready", () => {
     combatFor: token => game.combat?.scene?.id === token.parent?.id ? game.combat : undefined,
     stopsMovement: () => game.settings.get(MODULE_ID, "stopMovement"),
     teleportTriggers: () => game.settings.get(MODULE_ID, "teleportTriggers"),
+    canTriggerToken,
     onResult: onTrapResult,
     onMissed: (reason, behavior, token) => {
       debug("missed trigger", { reason, behavior: behavior?.uuid, token: token?.uuid });

@@ -19,7 +19,7 @@ export function findInteractor(user, scene, point) {
  * Fire "interact" traps when a player opens a door inside (or touching) the trap's Region.
  * Runs on the active GM, from the updateWall hook.
  */
-export function createDoorTriggers({ isActiveGM, controller, onResult, getUser, openState, findToken = findInteractor }) {
+export function createDoorTriggers({ isActiveGM, controller, onResult, getUser, openState, findToken = findInteractor, canTriggerToken = () => true }) {
   return async function onWallUpdate(wall, changes, userId) {
     if ( !isActiveGM() || changes?.ds !== openState || !wall.door ) return;
     const user = getUser(userId);
@@ -34,7 +34,7 @@ export function createDoorTriggers({ isActiveGM, controller, onResult, getUser, 
           || behavior.system.trigger.kind !== TRIGGER_KINDS.INTERACT ) continue;
         if ( !region.polygonTree.testPoint(point, tolerance) ) continue;
         const token = findToken(user, scene, point);
-        if ( !token ) continue;
+        if ( !token || !canTriggerToken(token) ) continue;
         const outcome = await controller.trigger({ behavior, token, event: { type: "trigger", kind: TRIGGER_KINDS.INTERACT } });
         if ( outcome?.accepted && isActiveGM() ) await onResult?.(behavior, outcome.results);
       }
