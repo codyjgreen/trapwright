@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { handleTrapEntry } from "../src/controller/movement.mjs";
+import { snapStoppedToken } from "../src/controller/movement.mjs";
 
 function mover() {
   const calls = [];
@@ -64,4 +65,39 @@ test("a move that cannot be paused still asks the GM, so the trap fires", async 
   const token = { pauseMovement: () => undefined, stopMovement: () => assert.fail("stopped") };
   await handleTrapEntry({ token, movement: {}, activeGM: { id: "gm" }, request: async () => { calls.push("request"); return "resume"; } });
   assert.deepEqual(calls, ["request"]);
+});
+
+test("a stopped token is put back on the grid", async () => {
+  // QA: a token halted by "Stop movement" stopped 1 px inside the region edge (y=1949 instead of 1900).
+  const updates = [];
+  const token = {
+    x: 571, y: 1949,
+    parent: { grid: { size: 100 } },
+    async update(changes) { updates.push(changes); Object.assign(this, changes); }
+  };
+  assert.equal(await snapStoppedToken(token), true);
+  assert.deepEqual(updates, [{ x: 600, y: 1900 }]);
+  assert.deepEqual({ x: token.x, y: token.y }, { x: 600, y: 1900 });
+});
+
+test("a token already on the grid is left alone, and an unknown grid size is not a failure", async () => {
+  const updates = [];
+  const onGrid = { x: 200, y: 300, parent: { grid: { size: 100 } }, async update(c) { updates.push(c); } };
+  assert.equal(await snapStoppedToken(onGrid), false);
+  const noGrid = { x: 571, y: 1949, parent: {}, update: () => assert.fail("updated without a grid") };
+  assert.equal(await snapStoppedToken(noGrid), false);
+  assert.deepEqual(updates, []);
+});
+
+test("stopping a move snaps the token before the mover resumes", async () => {
+  const calls = [];
+  const token = {
+    x: 571, y: 1949,
+    parent: { grid: { size: 100 } },
+    pauseMovement() { calls.push("pause"); return async () => calls.push("resume"); },
+    stopMovement() { calls.push("stop"); return true; },
+    async update(changes) { calls.push(["update", changes.x, changes.y]); }
+  };
+  await handleTrapEntry({ token, movement: { id: "move" }, activeGM: { id: "gm" }, request: async () => "stop" });
+  assert.deepEqual(calls, ["pause", "stop", ["update", 600, 1900]]);
 });
