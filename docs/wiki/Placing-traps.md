@@ -24,7 +24,7 @@ Pick one of these:
 
 Traps placed with **Place on map** snap to the grid.
 
-A new trap is **hidden**. Players can't see it, and you see it as a GM-only area on the map.
+A new trap is **hidden**. Players can't see it, and you see it as a GM-only area on the map. A trap with **Visible from the start** ticked in the editor is shown to everyone instead.
 
 ## Change it afterwards
 

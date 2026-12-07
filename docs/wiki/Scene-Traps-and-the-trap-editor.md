@@ -33,7 +33,7 @@ Only the active GM can change traps.
 
 The editor changes the rules of one placed trap. It has five tabs:
 
-- **Basics:** name, level, severity and GM notes.
+- **Basics:** name, level, severity, GM notes, and **Visible from the start** for traps players should see straight away, such as an obvious tripwire.
 - **Trigger:** what sets it off, who it affects, whether it also triggers at the start of a turn, and **Ignore flying creatures**.
 - **Detect and disarm:** the skill and difficulty to find it, whether passive scores notice it and from how far, and how it's disarmed.
 - **Effect:** the area it hits, attack roll, saving throw, damage rolls and conditions.

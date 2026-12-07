@@ -51,6 +51,9 @@ particles in the trap area.
 | Teleporting sets off traps | World | Off | Off: tokens that teleport (Displace or Blink movement, or a teleport Region) skip floor traps, like a *misty step*. On: they set them off like walking |
 | Walls block spotting traps | World | On | A character has to see part of a trap to notice it (passive check, Search or Study), so a wall or closed door in the way hides it |
 | Who sets off traps | World | Player characters only | Which creatures set a trap off by walking in, starting their turn in it or interacting with it. GM triggers, chains and `api.trigger` always work |
+| When a character spots a trap | World | Ask me first | **Ask me first**: only the GM is told, with buttons to show the trap to that player, to everyone, or keep it hidden. Or show it straight away to whoever spotted it, or to everyone |
+| Trap damage | World | GM applies | **GM applies**: the result card shows what each creature takes, with an Apply button per creature and Apply to all. **Automatic**: damage and conditions go on as soon as the saves are in |
+| Trap buttons on the map | Client (GM) | On | Small buttons beside each trap: show or hide it, switch it off, on or reset it, set it off, and edit it |
 | Trap sound and flash | Client | On | Built-in feedback. The flash is skipped when the system asks for reduced motion |
 
 ## API
