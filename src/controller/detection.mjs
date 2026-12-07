@@ -36,7 +36,7 @@ export function distanceToTrap(token, region, range, position = {}) {
 }
 
 /** Check only on the active GM and group reveals so shared owners get one update. */
-export function createPassiveDetection({ isActiveGM, adapter, getOwners, controller }) {
+export function createPassiveDetection({ isActiveGM, adapter, getOwners, controller, canSee }) {
   return async function check(token, position, { byGM = false } = {}) {
     // A token the GM is staging into place is not a player walking up to a trap.
     if ( !isActiveGM() || byGM || token.hidden || !token.actor || !token.parent ) return;
@@ -56,7 +56,8 @@ export function createPassiveDetection({ isActiveGM, adapter, getOwners, control
         const total = skillTotals.get(skill);
         if ( !Number.isFinite(total) || total < dc ) continue;
         const distance = distanceToTrap(token, region, range, position);
-        if ( distance <= range ) {
+        // Walls block spotting: the token has to be able to see some part of the trap.
+        if ( distance <= range && canSee?.(token.getCenterPoint(position), region) !== false ) {
           await controller.notice({ behavior, token, userIds, event: { type: "passiveCheck", total, distance } });
         }
       }

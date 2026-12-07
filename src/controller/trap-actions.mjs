@@ -47,7 +47,7 @@ export function nearbyInteractTraps(token) {
   return found.sort((a, b) => a.distance - b.distance).map(entry => entry.behavior);
 }
 
-export function createTrapActions({ isActiveGM, adapter, controller, confirmItem, onOutcome, onResult }) {
+export function createTrapActions({ isActiveGM, adapter, controller, confirmItem, onOutcome, onResult, canSee }) {
   const busy = new Set();
 
   async function search(token, user, action) {
@@ -72,6 +72,8 @@ export function createTrapActions({ isActiveGM, adapter, controller, confirmItem
       for ( const behavior of traps ) {
         const range = behavior.system.detect.range;
         if ( behavior.region.hidden || distanceToTrap(token, behavior.region, range) > range ) continue;
+        // Walls block spotting here too: a Search cannot find a trap the character cannot see.
+        if ( canSee?.(token.getCenterPoint(), behavior.region) === false ) continue;
         const noticed = await controller.notice({
           behavior, token, userIds: [user.id], event: { type: "search", action, total }
         });

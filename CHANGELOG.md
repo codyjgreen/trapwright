@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- **Walls block spotting traps.** A character now has to be able to see part of a trap to notice it, with a passive
+  check or with Search/Study, so a wall or a closed door in the way hides it (an open door does not). New world
+  setting **Walls block spotting traps** (on by default).
+
 ## 0.1.2
 
 Fixes from a full QA pass. Premium now needs Trapwright 0.1.2.

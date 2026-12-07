@@ -104,3 +104,44 @@ test("a token moved by the GM, or one that is already inside a spent trap, notic
   assert.equal(notices.length, 1);
 });
 
+test("a wall between the token and the trap stops passive spotting", async () => {
+  const { token, region } = scene();
+  const trap = { state: "hidden", detect: { passive: true, skill: "prc", dc: 14, range: 5 }, revealedTo: [], revealedAll: false };
+  region.behaviors = [{ type: "trapwright.trap", system: trap }];
+  const notices = [];
+  const asked = [];
+  const check = createPassiveDetection({
+    isActiveGM: () => true, getOwners: () => [{ id: "owner" }],
+    adapter: { getPassive: () => 20 },
+    controller: { async notice(request) { notices.push(request); } },
+    canSee: (origin, candidate) => { asked.push([origin, candidate]); return false; }
+  });
+  await check(token, {});
+  assert.deepEqual(notices, [], "the trap is behind a wall");
+  assert.deepEqual(asked, [[{ x: 60, y: 150 }, region]], "the token's centre is tested against the trap's Region");
+  // The same trap, seen through an open door.
+  const open = createPassiveDetection({
+    isActiveGM: () => true, getOwners: () => [{ id: "owner" }],
+    adapter: { getPassive: () => 20 },
+    controller: { async notice(request) { notices.push(request); } },
+    canSee: () => true
+  });
+  await open(token, {});
+  assert.equal(notices.length, 1);
+});
+
+test("walls are only consulted for a trap that is in range and could be noticed", async () => {
+  const { token, region } = scene();
+  const trap = { state: "hidden", detect: { passive: true, skill: "prc", dc: 14, range: 5 }, revealedTo: [], revealedAll: false };
+  region.behaviors = [{ type: "trapwright.trap", system: trap }];
+  let asked = 0;
+  const check = createPassiveDetection({
+    isActiveGM: () => true, getOwners: () => [{ id: "owner" }],
+    adapter: { getPassive: () => 5 },
+    controller: { async notice() {} },
+    canSee: () => { asked++; return true; }
+  });
+  await check(token, {});
+  assert.equal(asked, 0, "a passive score below the DC never reaches the wall test");
+});
+

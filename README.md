@@ -49,6 +49,7 @@ particles in the trap area.
 | Stop movement when a trap fires | World | Off | Stop the token at the trap instead of letting it finish its move |
 | Seconds to wait for a player's saving throw | World | 60 | The GM sees "waiting for …" meanwhile; after this, the GM's client rolls |
 | Teleporting sets off traps | World | Off | Off: tokens that teleport (Displace or Blink movement, or a teleport Region) skip floor traps, like a *misty step*. On: they set them off like walking |
+| Walls block spotting traps | World | On | A character has to see part of a trap to notice it (passive check, Search or Study), so a wall or closed door in the way hides it |
 | Trap sound and flash | Client | On | Built-in feedback. The flash is skipped when the system asks for reduced motion |
 
 ## API

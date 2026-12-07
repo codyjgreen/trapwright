@@ -324,6 +324,8 @@
   "TRAPWRIGHT.Settings.Feedback.Hint": "Play a short sound and flash the trap area when a trap goes off. The flash is skipped when your system asks for reduced motion.",
   "TRAPWRIGHT.Settings.TeleportTriggers.Name": "Teleporting sets off traps",
   "TRAPWRIGHT.Settings.TeleportTriggers.Hint": "When off, a token that teleports (Foundry's Displace or Blink movement, or a teleport Region) onto a trap does not set it off. Walking, flying and instant moves always do.",
+  "TRAPWRIGHT.Settings.WallsBlockSpotting.Name": "Walls block spotting traps",
+  "TRAPWRIGHT.Settings.WallsBlockSpotting.Hint": "A character has to be able to see part of a trap to notice it with a passive check or a Search, so a wall or a closed door in the way hides it.",
   "TRAPWRIGHT.Actions.interact": "Interact with something next to you (open, pull, take)",
   "TRAPWRIGHT.Actions.Result.nothingHappens": "Nothing happens.",
   "TRAPWRIGHT.Actions.YouRolled": "(You rolled {rolls}.)",

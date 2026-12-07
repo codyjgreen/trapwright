@@ -15,6 +15,7 @@ import { renderTrapActions } from "./ui/token-hud.mjs";
 import { findAreaTargets, tokenInsideTrap } from "./controller/area-targets.mjs";
 import { createDoorTriggers } from "./controller/door-triggers.mjs";
 import { createPassiveDetection } from "./controller/detection.mjs";
+import { createSightChecker } from "./controller/sight.mjs";
 import { revealTrapRegion } from "./controller/visibility.mjs";
 import { createRegionEventHandler } from "./controller/foundry-events.mjs";
 import { createSaveRequests } from "./controller/save-requests.mjs";
@@ -68,6 +69,14 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: false
+  });
+  game.settings.register(MODULE_ID, "wallsBlockSpotting", {
+    name: "TRAPWRIGHT.Settings.WallsBlockSpotting.Name",
+    hint: "TRAPWRIGHT.Settings.WallsBlockSpotting.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
   });
 
   game.settings.register(MODULE_ID, "rollMode", {
@@ -230,9 +239,12 @@ Hooks.once("ready", () => {
     Hooks.on(hook, () => refreshList());
   }
   installTrapMarkers();
+  // Walls block spotting when the world setting is on; a missing wall backend never hides a trap.
+  const seesTrap = createSightChecker();
+  const canSee = (origin, region) => !game.settings.get(MODULE_ID, "wallsBlockSpotting") || seesTrap(origin, region);
   const executeTrapAction = createTrapActions({
     isActiveGM, adapter: dnd5eAdapter, controller,
-    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome, onResult: onTrapResult
+    confirmItem: confirmItemDisarm, onOutcome: postTrapActionOutcome, onResult: onTrapResult, canSee
   });
   Hooks.on("createChatMessage", (message, _options, userId) => {
     handleTrapActionRequest(message, userId, executeTrapAction)
@@ -244,7 +256,7 @@ Hooks.once("ready", () => {
     isActiveGM,
     adapter: dnd5eAdapter,
     getOwners: actor => game.users.filter(user => !user.isGM && actor.testUserPermission(user, "OWNER")),
-    controller
+    controller, canSee
   });
   const pendingDetection = new WeakMap();
   Hooks.on("updateToken", (token, changes, _options, userId) => {

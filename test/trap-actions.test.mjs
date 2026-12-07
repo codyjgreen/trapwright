@@ -165,3 +165,34 @@ test("Interact sets off the closest armed interact trap in reach, otherwise noth
   await execute({ token, user: other, action: "interact" });
   assert.equal(outcomes.length, 1);
 });
+test("Search and Study cannot find a trap behind a wall", async () => {
+  const { add, token } = fixture();
+  add("behind-wall");
+  const notices = [];
+  const outcomes = [];
+  const asked = [];
+  const execute = createTrapActions({
+    isActiveGM: () => true,
+    adapter: { rollCheck: async () => 20 },
+    controller: { notice: async request => { notices.push(request); return [owner.id]; } },
+    onOutcome: outcome => outcomes.push(outcome),
+    canSee: (origin, region) => { asked.push([origin, region]); return false; }
+  });
+  await execute({ token, user: owner, action: "search" });
+  assert.deepEqual(notices, [], "nothing is revealed through a wall");
+  assert.equal(asked.length, 1, "the wall test runs for the trap in range");
+  // The player still gets an ordinary "nothing found" reply, so the roll gives nothing away.
+  assert.deepEqual(outcomes.map(outcome => outcome.status), ["nothing"]);
+
+  const seen = [];
+  const open = createTrapActions({
+    isActiveGM: () => true,
+    adapter: { rollCheck: async () => 20 },
+    controller: { notice: async request => { seen.push(request); return [owner.id]; } },
+    onOutcome: () => {},
+    canSee: () => true
+  });
+  await open({ token, user: owner, action: "search" });
+  assert.equal(seen.length, 1, "the same trap is found through an open door");
+});
+
