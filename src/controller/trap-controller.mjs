@@ -10,6 +10,8 @@ export function createTrapController({
   isActiveGM, adapter, requestSave, revealRegion, onNotice, findAreaTargets, onFired, onError = console.error
 }) {
   const pending = new Set();
+  // Tokens that walked into a trap that is already resolving (several creatures entering at once).
+  const lateTargets = new Map();
 
   const revealing = new Set();
 
@@ -107,7 +109,19 @@ export function createTrapController({
     };
   }
 
-  async function trigger({ behavior, token, event, areaTargets, stopMovement = false, onAccepted }) {
+  /**
+   * Add a token to a firing that is already under way. Returns false when the trap is not resolving,
+   * so the caller can start a new firing instead.
+   */
+  function addTarget(behavior, token) {
+    if ( !pending.has(behavior.uuid) || !token?.actor ) return false;
+    const list = lateTargets.get(behavior.uuid) ?? [];
+    if ( !list.some(existing => existing.uuid === token.uuid) ) list.push(token);
+    lateTargets.set(behavior.uuid, list);
+    return true;
+  }
+
+  async function trigger({ behavior, token, event, areaTargets, extraTargets = [], stopMovement = false, onAccepted }) {
     if ( !isActiveGM() || pending.has(behavior.uuid) ) return { accepted: false };
     pending.add(behavior.uuid);
     try {
@@ -123,6 +137,7 @@ export function createTrapController({
 
       // A trap fired remotely (chain, puzzle plate) has no triggerer of its own: it affects
       // whoever is in its area, which may be nobody.
+      const areaMode = fired.effectArea.mode !== EFFECT_AREA_MODES.TRIGGERER;
       const targets = fired.effectArea.mode === EFFECT_AREA_MODES.TRIGGERER
         ? (token ? [token] : []) : areaTargets ?? findAreaTargets?.(behavior, token, fired);
       if ( !targets ) return { accepted: false, unsupported: "effectArea" };
@@ -137,7 +152,10 @@ export function createTrapController({
         // Answer the mover after reserving the trap. A player save can take much
         // longer than the movement timeout.
         onAccepted?.(stopMovement ? "stop" : "resume");
-        const uniqueTargets = [...new Map(targets.map(target => [target.uuid, target])).values()];
+        // Creatures that walked in with the triggerer, or while the trap was being reserved, are
+        // part of the same firing even though their documents had not caught up with the movement.
+        const joined = areaMode ? [...targets, ...extraTargets, ...(lateTargets.get(behavior.uuid) ?? [])] : targets;
+        const uniqueTargets = [...new Map(joined.filter(target => target?.actor).map(target => [target.uuid, target])).values()];
         // Animations start as the trap goes off, not after every player has rolled their save.
         try { onFired?.(behavior, fired, uniqueTargets); } catch ( error ) { onError(error); }
         const attacks = new Map();
@@ -175,8 +193,9 @@ export function createTrapController({
       return { accepted: true, results };
     } finally {
       pending.delete(behavior.uuid);
+      lateTargets.delete(behavior.uuid);
     }
   }
 
-  return { trigger, notice, manage };
+  return { trigger, notice, manage, addTarget };
 }

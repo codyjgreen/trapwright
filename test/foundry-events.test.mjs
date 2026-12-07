@@ -136,3 +136,36 @@ test("an area trap that also fires on turn start counts a whole round, not each 
   await gm.handler(solo, { name: "tokenTurnStart", user: { id: "gm", isSelf: true }, data: { token } });
   assert.deepEqual(keys.at(-1), JSON.stringify(["c1", 3, 0]));
 });
+
+test("creatures that enter together are handed to the firing as extra targets", async () => {
+  // QA: three tokens stepped into Collapsing Roof at once and the third was inside but not targeted.
+  const seen = [];
+  const { connect } = world();
+  const gm = connect("gm", {
+    async trigger({ token, extraTargets, onAccepted }) {
+      seen.push([token.uuid, (extraTargets ?? []).map(t => t.uuid)]);
+      onAccepted("resume");
+    },
+    addTarget: () => false
+  });
+  const token = id => ({ uuid: `Scene.s.Token.${id}`, actor: {}, pauseMovement: () => () => {} });
+  const event = id => ({ name: "tokenEnter", user: { id: "gm", isSelf: true }, data: { token: token(id), movement: { id: `move-${id}` } } });
+  await gm.handler(behavior, event("a"));
+  await gm.handler(behavior, event("b"));
+  await gm.handler(behavior, event("c"));
+  assert.deepEqual(seen[0], ["Scene.s.Token.a", []]);
+  assert.deepEqual(seen[1], ["Scene.s.Token.b", ["Scene.s.Token.a"]], "a is still inside the window");
+  assert.deepEqual(seen[2], ["Scene.s.Token.c", ["Scene.s.Token.a", "Scene.s.Token.b"]]);
+});
+
+test("a token entering a trap that is already resolving joins that firing", async () => {
+  const joined = [];
+  const { connect } = world();
+  const gm = connect("gm", {
+    async trigger({ onAccepted }) { onAccepted("resume"); },
+    addTarget: (behavior, token) => { joined.push(token.uuid); return true; }
+  });
+  const token = { uuid: "Scene.s.Token.a", actor: {}, pauseMovement: () => () => {} };
+  await gm.handler(behavior, { name: "tokenEnter", user: { id: "gm", isSelf: true }, data: { token, movement: { id: "move" } } });
+  assert.deepEqual(joined, ["Scene.s.Token.a"]);
+});

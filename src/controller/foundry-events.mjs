@@ -7,11 +7,35 @@ export function isTeleport(movement, actions = globalThis.CONFIG?.Token?.movemen
   return Boolean(action && actions[action]?.teleport);
 }
 
+/** How long a Region entry is remembered, so creatures that walked in together are all caught. */
+export const ENTRY_WINDOW_MS = 5000;
+
 export function createRegionEventHandler({
   relay, controller, activeGM, isActiveGM, combatFor, stopsMovement, onMissed, onResult,
   teleportTriggers = () => false, movementActions
 }) {
   const lastTurns = new WeakMap();
+  // Every creature that walked into this trap recently. Their documents can still read as outside
+  // the Region when the first one sets the trap off, so they are handed to the firing directly.
+  const entering = new WeakMap();
+
+  function noteEntry(behavior, token) {
+    const entries = entering.get(behavior) ?? new Map();
+    entries.set(token.uuid, { token, at: Date.now() });
+    entering.set(behavior, entries);
+  }
+
+  function recentEntries(behavior, except) {
+    const entries = entering.get(behavior);
+    if ( !entries ) return [];
+    const now = Date.now();
+    const recent = [];
+    for ( const [uuid, entry] of entries ) {
+      if ( now - entry.at > ENTRY_WINDOW_MS ) entries.delete(uuid);
+      else if ( uuid !== except?.uuid ) recent.push(entry.token);
+    }
+    return recent;
+  }
 
   /**
    * The key a firing is counted against. An area trap that fires on turn start has already hit
@@ -29,6 +53,7 @@ export function createRegionEventHandler({
     const event = { type: "trigger", kind, turnKey, lastTurnKey: tokenTurns?.get(token) };
     const outcome = await controller.trigger({
       behavior, token, event,
+      extraTargets: kind === "enter" ? recentEntries(behavior, token) : [],
       stopMovement: kind === "enter" && stopsMovement(),
       onAccepted(action) {
         if ( turnKey && behavior.system.trigger.firstPerTurn ) {
@@ -51,6 +76,9 @@ export function createRegionEventHandler({
       return trigger(behavior, token, "turnStart", turnFor(token, { round: area }));
     }
     if ( event.name !== "tokenEnter" || !movement?.id ) return;
+    noteEntry(behavior, token);
+    // A trap that is already going off takes this creature into the same firing.
+    if ( isActiveGM() && controller.addTarget?.(behavior, token) ) return;
     if ( isTeleport(movement, movementActions) && !teleportTriggers() ) {
       onMissed?.("teleport", behavior, token);
       return;

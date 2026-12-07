@@ -254,3 +254,46 @@ test("animations are started as the trap goes off, before the save is answered",
   answer(15);
   assert.equal((await run).results[0].status, "resolved");
 });
+
+test("tokens that walked in at the same moment are not left out of an area trap", async () => {
+  // QA: three tokens stepped into Collapsing Roof together and the third was inside but not targeted,
+  // because its document had not caught up with its movement when the first token set the trap off.
+  const asked = [];
+  const s = scenario({ requestSave: async actor => { asked.push(actor.name); return 10; } });
+  s.trap.effectArea = { mode: "trigger" };
+  const a = { uuid: "Scene.a.Token.a", actor: { name: "A" } };
+  const b = { uuid: "Scene.a.Token.b", actor: { name: "B" } };
+  const c = { uuid: "Scene.a.Token.c", actor: { name: "C" } };
+  const { results } = await s.controller.trigger({ ...s.request, token: a, areaTargets: [a], extraTargets: [b, c, b] });
+  assert.deepEqual(asked, ["A", "B", "C"]);
+  assert.deepEqual(results.map(r => r.token.uuid), [a.uuid, b.uuid, c.uuid]);
+});
+
+test("a token that enters while the trap is being reserved joins the same firing", async () => {
+  const asked = [];
+  const s = scenario({ requestSave: async actor => { asked.push(actor.name); return 10; } });
+  s.trap.effectArea = { mode: "trigger" };
+  // Reserving the trap is a round trip to the server; the other tokens' Region events arrive in that window.
+  let release;
+  const reserved = new Promise(resolve => { release = resolve; });
+  const update = s.request.behavior.update;
+  s.request.behavior.update = async changes => { await reserved; return update(changes); };
+  const a = { uuid: "Scene.a.Token.a", actor: { name: "A" } };
+  const late = { uuid: "Scene.a.Token.late", actor: { name: "Late" } };
+  const run = s.controller.trigger({ ...s.request, token: a, areaTargets: [a] });
+  assert.equal(s.controller.addTarget(s.request.behavior, late), true, "the trap is still resolving");
+  release();
+  const { results } = await run;
+  assert.deepEqual(asked, ["A", "Late"]);
+  assert.deepEqual(results.map(r => r.token.uuid), [a.uuid, late.uuid]);
+  assert.equal(s.controller.addTarget(s.request.behavior, late), false, "nothing to join once it is spent");
+});
+
+test("a trap that only hits its triggerer ignores extra targets", async () => {
+  const asked = [];
+  const s = scenario({ requestSave: async actor => { asked.push(actor.name); return 10; } });
+  const b = { uuid: "Scene.a.Token.b", actor: { name: "B" } };
+  const { results } = await s.controller.trigger({ ...s.request, extraTargets: [b] });
+  assert.deepEqual(asked, [undefined], "only the triggerer is asked");
+  assert.deepEqual(results.map(r => r.token.uuid), [s.request.token.uuid]);
+});
