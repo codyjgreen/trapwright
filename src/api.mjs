@@ -34,8 +34,9 @@ export async function initializePresetAPI({ fx, services = {} } = {}) {
       return sceneTrapBehaviors(scene);
     },
     /**
-     * Fire a trap as the GM, as if `token` set it off. Accepts a behavior or its UUID.
-     * Resolves to { accepted, results }.
+     * Fire a trap as the GM. Accepts a behavior or its UUID. `token` (or `tokenId`) names the
+     * creature that set it off; without one, or with one that is not in the trap, the trap goes off
+     * against whoever is in its area. Resolves to { accepted, results }.
      */
     async trigger(behaviorOrUuid, { token, tokenId } = {}) {
       if ( !game.users.activeGM?.isSelf ) throw new Error("Only the active GM can trigger a trap.");
@@ -43,7 +44,6 @@ export async function initializePresetAPI({ fx, services = {} } = {}) {
       if ( behavior?.type !== TRAP_TYPE ) throw new Error("Not a Trapwright trap.");
       const scene = behavior.parent?.parent;
       const target = token ?? (tokenId ? scene?.tokens.get(tokenId) : undefined);
-      if ( !target?.actor ) throw new Error("A token with an actor is required.");
       return services.trigger({ behavior, token: target });
     },
     /** Apply a GM state action: "arm", "disarm", "reveal", "hide" or "reset". Resolves to true if it changed. */

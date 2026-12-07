@@ -121,8 +121,10 @@ export function createTrapController({
       }
       if ( fired.state !== TRAP_STATES.TRIGGERED ) return { accepted: false };
 
+      // A trap fired remotely (chain, puzzle plate) has no triggerer of its own: it affects
+      // whoever is in its area, which may be nobody.
       const targets = fired.effectArea.mode === EFFECT_AREA_MODES.TRIGGERER
-        ? [token] : areaTargets ?? findAreaTargets?.(behavior, token, fired);
+        ? (token ? [token] : []) : areaTargets ?? findAreaTargets?.(behavior, token, fired);
       if ( !targets ) return { accepted: false, unsupported: "effectArea" };
 
       await behavior.update({

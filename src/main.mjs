@@ -11,7 +11,7 @@ import { createTrapActions } from "./controller/trap-actions.mjs";
 import { installTrapMarkers } from "./ui/markers.mjs";
 import { SceneTraps } from "./ui/scene-traps.mjs";
 import { renderTrapActions } from "./ui/token-hud.mjs";
-import { findAreaTargets } from "./controller/area-targets.mjs";
+import { findAreaTargets, tokenInsideTrap } from "./controller/area-targets.mjs";
 import { createDoorTriggers } from "./controller/door-triggers.mjs";
 import { createPassiveDetection } from "./controller/detection.mjs";
 import { revealTrapRegion } from "./controller/visibility.mjs";
@@ -175,7 +175,12 @@ Hooks.once("ready", () => {
   sceneTraps = new SceneTraps(controller, onTrapResult, () => palette?.registry);
   services.manage = (behavior, action) => controller.manage(behavior, action);
   services.trigger = async ({ behavior, token }) => {
-    const outcome = await controller.trigger({ behavior, token, event: { type: "gm.trigger" } });
+    // A chain or a puzzle plate sets off a trap the triggering token is not standing in. Aim such
+    // a trap at whoever is in its own area (which may be nobody) instead of at the creature that
+    // set off the first one, wherever it has wandered to.
+    const outcome = await controller.trigger({
+      behavior, token: tokenInsideTrap(behavior, token) ? token : null, event: { type: "gm.trigger" }
+    });
     if ( outcome.accepted ) await onTrapResult(behavior, outcome.results);
     return outcome;
   };
