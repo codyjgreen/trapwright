@@ -43,6 +43,7 @@ test("the schema holds every field of the trap data model", () => {
   const expected = [
     "presetId", "level", "severity",
     "trigger", "trigger.kind", "trigger.who", "trigger.alsoOnTurnStart", "trigger.firstPerTurn",
+    "trigger.ignoreFlying",
     "effectArea", "effectArea.mode", "effectArea.shape",
     "save", "save.ability", "save.dc", "save.onSuccess",
     "attack", "attack.enabled", "attack.bonus",

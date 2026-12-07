@@ -61,7 +61,9 @@ export class TrapRegionBehaviorType extends foundry.data.regionBehaviors.RegionB
         kind: new StringField({ required: true, choices: choices(TRIGGER_KINDS, "triggerKind"), initial: TRIGGER_KINDS.ENTER }),
         who: new StringField({ required: true, choices: choices(TRIGGER_WHO, "triggerWho"), initial: TRIGGER_WHO.EACH }),
         alsoOnTurnStart: new BooleanField({ initial: false }),
-        firstPerTurn: new BooleanField({ initial: false })
+        firstPerTurn: new BooleanField({ initial: false }),
+        // Creatures off the ground (flying, levitating) do not set this trap off or get caught by it.
+        ignoreFlying: new BooleanField({ initial: false })
       }),
 
       effectArea: new SchemaField({

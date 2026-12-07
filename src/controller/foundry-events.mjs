@@ -1,4 +1,5 @@
 import { canTrigger, rearmForTurn } from "../core/state-machine.mjs";
+import { isFlyingOver } from "./area-targets.mjs";
 import { handleTrapEntry } from "./movement.mjs";
 
 /** Whether this move ended in a teleport-style action (Foundry's "displace", "blink" and similar). */
@@ -76,6 +77,8 @@ export function createRegionEventHandler({
       return trigger(behavior, token, "turnStart", turnFor(token, { round: area }));
     }
     if ( event.name !== "tokenEnter" || !movement?.id ) return;
+    // A trap that ignores flying creatures is not set off by one passing overhead.
+    if ( behavior.system.trigger?.ignoreFlying && isFlyingOver(behavior, token) ) return;
     noteEntry(behavior, token);
     // A trap that is already going off takes this creature into the same firing.
     if ( isActiveGM() && controller.addTarget?.(behavior, token) ) return;

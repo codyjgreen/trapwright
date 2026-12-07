@@ -97,6 +97,9 @@
         },
         "firstPerTurn": {
           "label": "TRAPWRIGHT.Label.TriggerFirstPerTurn"
+        },
+        "ignoreFlying": {
+          "label": "TRAPWRIGHT.Label.TriggerIgnoreFlying"
         }
       },
       "effectArea": {
@@ -242,6 +245,7 @@
   "TRAPWRIGHT.Label.TriggerWho": "Affects",
   "TRAPWRIGHT.Label.TriggerAlsoOnTurnStart": "Also trigger at the start of a turn",
   "TRAPWRIGHT.Label.TriggerFirstPerTurn": "Only the first time each turn",
+  "TRAPWRIGHT.Label.TriggerIgnoreFlying": "Ignore flying creatures",
   "TRAPWRIGHT.Label.EffectArea": "Effect area",
   "TRAPWRIGHT.Label.EffectAreaMode": "Area",
   "TRAPWRIGHT.Label.EffectAreaShape": "Shape",

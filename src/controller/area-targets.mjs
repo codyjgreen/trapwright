@@ -8,12 +8,25 @@ import { isEffectShape, pointInShape } from "../core/geometry.mjs";
  * actually in the area are affected.
  * @returns {TokenDocument[]|undefined}  undefined when the trap has no usable area.
  */
+/**
+ * Whether a token is off the ground above this trap. A Region's elevation is unbounded by default,
+ * so a token flying at 30 ft walked into a pit (QA). Traps with "ignore flying" switched on skip it.
+ */
+export function isFlyingOver(behavior, token) {
+  const elevation = Number(token?.elevation ?? 0);
+  if ( !token?.actor || !Number.isFinite(elevation) || elevation <= 0 ) return false;
+  const top = behavior?.region?.elevation?.top;
+  return Number.isFinite(top) ? elevation > top : true;
+}
+
 export function findAreaTargets(behavior, token, trap = behavior.system) {
   const region = behavior.region;
   const scene = region?.parent ?? token?.parent;
   if ( !scene ) return;
+  const ignoreFlying = trap.trigger?.ignoreFlying === true;
   const candidates = scene.tokens.contents.filter(candidate => candidate.actor
-    && (!region?.includedInLevel || region.includedInLevel(candidate.level)));
+    && (!region?.includedInLevel || region.includedInLevel(candidate.level))
+    && !(ignoreFlying && isFlyingOver(behavior, candidate)));
   const { mode, shape } = trap.effectArea;
   if ( mode === EFFECT_AREA_MODES.TRIGGER ) {
     const inside = candidates.filter(candidate => candidate !== token && candidate.testInsideRegion(region));
