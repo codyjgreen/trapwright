@@ -21,6 +21,10 @@
   everything once, after all the saves are in, but the result card now shows one line per creature ("Dexterity save 8
   vs DC 13: failure · takes 9 bludgeoning before resistances · Prone") with an **Apply** button, plus **Apply to all**.
   Nothing changes on a character sheet until you press it. *Automatic* is how 0.1.x worked.
+- **Buttons beside each trap on the map** (GM only): show or hide it, switch it off or on (or reset it once it has
+  gone off), set it off on the selected token or on everyone in its area, and edit it, without opening Scene Traps.
+  Each button says exactly what it will do. They keep their size at any zoom and hide when you zoom far out. New
+  per-GM setting **Trap buttons on the map** (on by default).
 
 ## 0.1.2
 

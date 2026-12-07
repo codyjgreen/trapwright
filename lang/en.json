@@ -378,5 +378,16 @@
   "TRAPWRIGHT.Chat.NoDamage": "no damage",
   "TRAPWRIGHT.Chat.Apply": "Apply",
   "TRAPWRIGHT.Chat.ApplyAll": "Apply to all",
-  "TRAPWRIGHT.Chat.Applied": "Applied"
+  "TRAPWRIGHT.Chat.Applied": "Applied",
+  "TRAPWRIGHT.Settings.MapButtons.Name": "Trap buttons on the map",
+  "TRAPWRIGHT.Settings.MapButtons.Hint": "GM only: small buttons beside each trap to show or hide it, switch it off or on, set it off and edit it.",
+  "TRAPWRIGHT.MapButtons.Hidden.Tooltip": "Players can't see {name}. Click to show it to everyone.",
+  "TRAPWRIGHT.MapButtons.SeenBy.Tooltip": "{names} found {name}. Click to show it to everyone.",
+  "TRAPWRIGHT.MapButtons.Visible.Tooltip": "Everyone can see {name}. Click to hide it again.",
+  "TRAPWRIGHT.MapButtons.Power.disarm": "{name} is armed. Click to switch it off.",
+  "TRAPWRIGHT.MapButtons.Power.arm": "{name} is switched off. Click to arm it again.",
+  "TRAPWRIGHT.MapButtons.Power.reset": "{name} has gone off. Click to reset it so it can fire again.",
+  "TRAPWRIGHT.MapButtons.Trigger.token": "Set off {name} on the selected token.",
+  "TRAPWRIGHT.MapButtons.Trigger.area": "Set off {name} on everyone in its area.",
+  "TRAPWRIGHT.MapButtons.Edit": "Edit {name}."
 }

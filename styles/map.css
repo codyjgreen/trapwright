@@ -13,3 +13,17 @@
 .trapwright-applied { flex: none; font-size: var(--font-size-11, 11px); color: var(--color-text-secondary, #6a6a6a); }
 .trapwright-applied::before { content: "\2713\00a0"; }
 .trapwright-apply-all { width: 100%; }
+
+/* GM buttons beside each trap on the map. Fixed size at any zoom; above the board, below windows. */
+#trapwright-map-buttons { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+.trapwright-map-group { position: absolute; display: grid; grid-template-columns: 24px; gap: 3px; pointer-events: none; }
+.trapwright-map-button {
+  pointer-events: auto; width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; line-height: 1;
+  display: grid; place-items: center; font-size: 11px;
+  color: var(--color-light-2, #e0e0e0); background: rgba(12, 12, 16, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.trapwright-map-button:hover:not(:disabled) { border-color: var(--color-warm-2, #ff6400); color: #fff; }
+.trapwright-map-button:focus-visible { outline: 2px solid var(--color-warm-2, #ff6400); outline-offset: 1px; }
+.trapwright-map-button.active { color: #1b1208; background: #e8b84a; border-color: #e8b84a; }
+.trapwright-map-button:disabled { opacity: 0.4; cursor: default; }

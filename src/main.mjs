@@ -23,6 +23,7 @@ import { createSaveRequests } from "./controller/save-requests.mjs";
 import { createTrapRelay } from "./controller/socket.mjs";
 import { MISSED_KEY, missedTriggerMessage, planCatchUp, unhandledMissed } from "./controller/missed.mjs";
 import { createTrapController } from "./controller/trap-controller.mjs";
+import { installMapButtons } from "./ui/map-buttons.mjs";
 import { debug } from "./debug.mjs";
 import { createFxDispatcher } from "./fx/dispatcher.mjs";
 import { DEFAULT_SOUND, playTrapFeedback } from "./fx/feedback.mjs";
@@ -36,6 +37,7 @@ import {
 
 let sceneTraps;
 let palette;
+let mapButtons;
 
 Hooks.on("getSceneControlButtons", controls => {
   if ( !game.user.isGM || !controls.regions ) return;
@@ -123,6 +125,15 @@ Hooks.once("init", () => {
     type: String,
     choices: { gm: "TRAPWRIGHT.Settings.DamageMode.gm", auto: "TRAPWRIGHT.Settings.DamageMode.auto" },
     default: "gm"
+  });
+  game.settings.register(MODULE_ID, "mapButtons", {
+    name: "TRAPWRIGHT.Settings.MapButtons.Name",
+    hint: "TRAPWRIGHT.Settings.MapButtons.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => mapButtons?.refresh()
   });
   game.settings.register(MODULE_ID, "feedback", {
     name: "TRAPWRIGHT.Settings.Feedback.Name",
@@ -279,6 +290,9 @@ Hooks.once("ready", () => {
     Hooks.on(hook, () => refreshList());
   }
   installTrapMarkers();
+  mapButtons = installMapButtons({
+    controller, postResult: onTrapResult, getRegistry: () => palette?.registry, isActiveGM
+  });
   // Walls block spotting when the world setting is on; a missing wall backend never hides a trap.
   const seesTrap = createSightChecker();
   const canSee = (origin, region) => !game.settings.get(MODULE_ID, "wallsBlockSpotting") || seesTrap(origin, region);
