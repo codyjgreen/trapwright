@@ -184,22 +184,3 @@ export function playLocalSound(presetId, { exists, sequence, volume = 0.6, sound
   return true;
 }
 
-export function createCuratedProvider({ isActive, exists, sequence, reducedMotion = () => false, curated = CURATED, extra = () => ({}) }) {
-  return {
-    id: "trapwright-premium.curated",
-    priority: 10,
-    available: isActive,
-    async play({ behavior, trap, targets = [] }) {
-      const steps = extra()[trap.presetId] ?? curated[trap.presetId];
-      if ( !steps ) return false;
-      // Play on the trap's own scene: the active GM may be looking at a different one.
-      const sceneId = behavior?.region?.parent?.id;
-      const made = sequence();
-      const seq = sceneId && typeof made.scene === "function" ? made.scene(sceneId) : made;
-      const queued = buildSequence(seq, steps, { behavior, trap, targets, exists, reducedMotion: reducedMotion() });
-      if ( !queued ) return false;
-      await seq.play();
-      return true;
-    }
-  };
-}

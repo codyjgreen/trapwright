@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "./helpers/foundry-stub.mjs";
 import { dueSteps, MAX_CHAIN_DEPTH, normalizeLinks, planChain } from "../src/chains.mjs";
-import { buildSequence, createCuratedProvider, CURATED, playLocalShake, playLocalSound } from "../src/fx-curated.mjs";
+import { buildSequence, CURATED, playLocalShake, playLocalSound } from "../src/fx-curated.mjs";
 import { candidates, generateTraps, seededRandom } from "../src/generator.mjs";
 import { areaFromBounds } from "../src/generator-ui.mjs";
 import { stepPuzzle } from "../src/puzzle-logic.mjs";
 import { createTouchDeckActions, installTouchDeckActions } from "../src/touch-deck.mjs";
+import { createCuratedProvider } from "../src/local-fx.mjs";
 
 const { createPlateHandler, PUZZLE_TYPE, PuzzlePlateBehaviorType, relockPuzzles } = await import("../src/puzzle.mjs");
 const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url)));
@@ -152,18 +153,10 @@ test("curated effects prefer Patreon keys, fall back to Free, and skip shake for
   assert.equal(playLocalShake("srd.collapsing-roof", { exists: () => false, sequence: localSeq, reducedMotion: false }), false);
   assert.equal(playLocalShake("srd.falling-net", { exists: () => true, sequence: localSeq, reducedMotion: false }), false, "no shake step");
   assert.equal(shakes.length, 1);
-  const provider = createCuratedProvider({ isActive: () => true, exists: () => false, sequence: () => fakeSequence([]) });
+  // The curated provider now tells every client to play its own copy (see local-fx.test.mjs).
+  const provider = createCuratedProvider({ isActive: () => true, broadcast: () => {} });
   assert.equal(provider.priority > 0, true, "runs before the core's starter provider");
-  assert.equal(await provider.play({ behavior, trap, targets }), false, "nothing resolvable → decline");
-});
-
-test("a curated animation is played on the trap's scene, not the scene the GM is viewing", async () => {
-  // QA: with the GM on another scene, players at the trap saw only the sound.
-  const log = [];
-  const behavior = { region: { parent: { id: "scene-trap" }, bounds: { center: { x: 50, y: 50 }, width: 200, height: 100 } } };
-  const provider = createCuratedProvider({ isActive: () => true, exists: () => true, sequence: () => fakeSequence(log) });
-  assert.equal(await provider.play({ behavior, trap: { presetId: "srd.collapsing-roof" }, targets: [{ object: "T1" }] }), true);
-  assert.deepEqual(log[0], ["scene", "scene-trap"]);
+  assert.equal(await provider.play({ behavior, trap, targets }), true);
 });
 
 test("Touch Deck actions list, change and trigger traps without overwriting Touch Deck's own actions", async () => {

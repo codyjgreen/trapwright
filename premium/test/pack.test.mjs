@@ -15,7 +15,7 @@ const pack = files.map(file => read(`../packs/sun-king/${file}`));
 const lang = read("../lang/en.json");
 // Database keys in JB2A Free 0.9.4, dumped from Sequencer on the test server.
 const freeKeys = new Set(readFileSync(new URL("./fixtures/jb2a-free-keys.txt", import.meta.url), "utf8")
-  .split("\n").filter(Boolean).map(key => `jb2a.${key}`));
+  .split("\n").map(key => key.trim()).filter(Boolean).map(key => `jb2a.${key}`));
 
 test("Tomb of the Sun King has 8 valid, uniquely named traps that register beside the starter set", () => {
   assert.equal(pack.length, 8);
@@ -92,7 +92,8 @@ test("constellation tiles lay out in order without overlapping and link the trap
 
 test("every curated key resolves in JB2A Patreon and every curated sound in PSFX", async () => {
   const { CURATED_SOUNDS } = await import("../src/fx-curated.mjs");
-  const lines = file => readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8").split("\n").filter(Boolean);
+  // The fixtures are checked in with Windows line endings, so every line is trimmed.
+  const lines = file => readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8").split("\n").map(line => line.trim()).filter(Boolean);
   // Sequencer accepts a folder path (it picks a variant), so a key resolves if it or a child is listed.
   const resolves = list => key => list.some(entry => entry === key || entry.startsWith(`${key}.`));
   const patreon = resolves(lines("jb2a-patreon-keys.txt"));

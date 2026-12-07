@@ -3,7 +3,8 @@
  * @module trapwright-premium/main
  */
 import { MAX_CHAIN_DEPTH, dueSteps, normalizeLinks, planChain } from "./chains.mjs";
-import { createCuratedProvider, playLocalShake, playLocalSound } from "./fx-curated.mjs";
+import { playLocalShake, playLocalSound } from "./fx-curated.mjs";
+import { createCuratedProvider, createLocalPlayer, FX_MESSAGE } from "./local-fx.mjs";
 import { createChestHandler } from "./chests.mjs";
 import { createFxMasterPlayer, FXMASTER_TYPE, removeLeftoverParticles } from "./fxmaster.mjs";
 import { handleOpenRequest, openChestDialog, placeChest, renderChestButton } from "./chests-ui.mjs";
@@ -56,11 +57,24 @@ Hooks.once("trapwright.ready", api => {
 
   const sequencerActive = () => game.modules.get("sequencer")?.active === true && !!globalThis.Sequencer?.Database;
   const reducedMotion = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-  api.registerFxProvider(createCuratedProvider({
-    isActive: sequencerActive,
+  // Every client plays the animation for itself from its own Sequencer database, so a GM with
+  // JB2A Patreon can no longer make Free-database players show "Invalid Asset".
+  const playLocally = createLocalPlayer({
     exists: key => globalThis.Sequencer.Database.entryExists(key),
     sequence: () => new globalThis.Sequence(),
     reducedMotion
+  });
+  game.socket.on(`module.${MODULE_ID}`, message => {
+    if ( message?.type !== FX_MESSAGE || !sequencerActive() ) return;
+    playLocally(message).catch(error => console.error("Trapwright Premium animation", error));
+  });
+  api.registerFxProvider(createCuratedProvider({
+    isActive: sequencerActive,
+    broadcast: message => {
+      game.socket.emit(`module.${MODULE_ID}`, message);
+      // Foundry's module socket only reaches other clients, so the GM plays its own copy too.
+      if ( sequencerActive() ) playLocally(message).catch(error => console.error("Trapwright Premium animation", error));
+    }
   }));
   // PSFX sounds replace the built-in sound on each client that has the trap's sound available.
   Hooks.on("trapwright.feedback", (behavior, feedback) => {
