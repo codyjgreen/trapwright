@@ -49,3 +49,9 @@ test("with no wall backend, or one that throws, spotting is never blocked", () =
   assert.equal(createSightChecker({ backend: { create: () => ({ testCollision: () => true }) } })({ x: 0, y: 0 }, {}), true,
     "a trap with no bounds cannot be tested");
 });
+
+test("a backend that answers with a collision object still counts as blocked", () => {
+  const object = { x: 1, y: 2 };
+  const canSee = createSightChecker({ backend: { create: () => ({ testCollision: () => object }) } });
+  assert.equal(canSee({ x: 0, y: 250 }, { bounds }), false);
+});

@@ -30,7 +30,8 @@ export function createSightChecker({ backend = foundryBackend() } = {}) {
     }
     return canSeeAny(origin, targets, (_from, to) => {
       try {
-        return walls.testCollision(to, { type: "sight", mode: "any" }) === true;
+        // A backend answers with a boolean or a collision result object; either means "blocked".
+        return Boolean(walls.testCollision(to, { type: "sight", mode: "any" }));
       } catch {
         return false;
       }
