@@ -2,6 +2,104 @@
   overflow: auto;
 }
 
+.trapwright-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.trapwright-mode {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.trapwright-mode-label {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.trapwright-segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-border-light-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.trapwright-segmented > button {
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  background: transparent;
+}
+
+.trapwright-segmented > button + button {
+  border-left: 1px solid var(--color-border-light-2);
+}
+
+.trapwright-segmented > button.active {
+  background: var(--color-bg-option, rgba(0, 0, 0, 0.12));
+  font-weight: 600;
+}
+
+.trapwright-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+.trapwright-chip {
+  border: 1px solid var(--color-border-light-2);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.trapwright-chip-severity-deadly {
+  border-color: var(--color-level-error, #a02020);
+  color: var(--color-level-error, #a02020);
+}
+
+.trapwright-chip-state-spent,
+.trapwright-chip-state-disarmed {
+  opacity: 0.7;
+}
+
+.trapwright-chip-visibility-none {
+  opacity: 0.75;
+}
+
+.trapwright-stats {
+  list-style: none;
+  margin: 0 0 0.35rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.trapwright-stats > li {
+  white-space: nowrap;
+}
+
+.trapwright-stats i {
+  opacity: 0.7;
+  margin-right: 0.15rem;
+}
+
+.trapwright-icon-button {
+  width: 2rem;
+  flex: 0 0 auto;
+  padding: 0.25rem 0;
+}
+
 .trapwright-actions-row {
   display: flex;
   flex-wrap: wrap;

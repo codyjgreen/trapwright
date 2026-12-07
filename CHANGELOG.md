@@ -2,6 +2,15 @@
 
 ## 0.2.0 (unreleased)
 
+- **The Scene Traps panel shows a trap at a glance.** Each row now carries chips for severity, state, who can see it
+  and level, a line of key numbers (spot DC, disarm, save or attack, damage, conditions) and icon buttons whose
+  tooltips say exactly what they will do, such as "Set off Hidden Pit on the selected token". Only the buttons that
+  apply to the trap right now are shown. Three play-style switches at the top change **When spotted**, **Saves** and
+  **Damage** without opening Configure Settings.
+- **Palette cards show their numbers for the party level.** Spot DC, disarm, save or attack, damage, condition, size
+  in squares, who it affects and whether it resets, scaled exactly as the trap will be placed. The party level now
+  starts at the average level of the player-owned characters instead of 1, and the GM's last choice is remembered.
+
 - **Walls block spotting traps.** A character now has to be able to see part of a trap to notice it, with a passive
   check or with Search/Study, so a wall or a closed door in the way hides it (an open door does not). New world
   setting **Walls block spotting traps** (on by default).
