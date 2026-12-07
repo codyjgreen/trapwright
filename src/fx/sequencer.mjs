@@ -37,7 +37,7 @@ export function createSequencerProvider({ isActive, exists, sequence, effects = 
       if ( !entry ) return false;
       const key = entry.keys.find(candidate => exists(candidate));
       if ( !key ) return false;
-      const seq = sequence();
+      const seq = onTrapScene(sequence(), behavior);
       if ( entry.kind === "cone" ) {
         const shape = trap.effectArea?.mode === EFFECT_AREA_MODES.SHAPE ? trap.effectArea.shape : null;
         if ( !shape ) return false;
@@ -57,4 +57,14 @@ export function createSequencerProvider({ isActive, exists, sequence, effects = 
       return true;
     }
   };
+}
+
+/**
+ * Point a Sequence at the trap's own scene. Without this the effect is created on the scene the
+ * active GM happens to be viewing, so players standing at the trap see nothing.
+ */
+export function onTrapScene(seq, behavior) {
+  const sceneId = behavior?.region?.parent?.id;
+  if ( sceneId && typeof seq.scene === "function" ) seq.scene(sceneId);
+  return seq;
 }

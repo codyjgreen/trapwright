@@ -120,6 +120,7 @@ test("the generator picks level-appropriate, varied, non-overlapping traps repro
 function fakeSequence(log) {
   const chain = name => new Proxy({}, { get: (_t, method) => (...args) => { log.push([name, method, ...args]); return chain(name); } });
   return {
+    scene: id => { log.push(["scene", id]); return fakeSequence(log); },
     effect: () => { log.push(["effect"]); return chain("effect"); },
     canvasPan: () => chain("pan"),
     play: async () => log.push(["play"])
@@ -154,6 +155,15 @@ test("curated effects prefer Patreon keys, fall back to Free, and skip shake for
   const provider = createCuratedProvider({ isActive: () => true, exists: () => false, sequence: () => fakeSequence([]) });
   assert.equal(provider.priority > 0, true, "runs before the core's starter provider");
   assert.equal(await provider.play({ behavior, trap, targets }), false, "nothing resolvable → decline");
+});
+
+test("a curated animation is played on the trap's scene, not the scene the GM is viewing", async () => {
+  // QA: with the GM on another scene, players at the trap saw only the sound.
+  const log = [];
+  const behavior = { region: { parent: { id: "scene-trap" }, bounds: { center: { x: 50, y: 50 }, width: 200, height: 100 } } };
+  const provider = createCuratedProvider({ isActive: () => true, exists: () => true, sequence: () => fakeSequence(log) });
+  assert.equal(await provider.play({ behavior, trap: { presetId: "srd.collapsing-roof" }, targets: [{ object: "T1" }] }), true);
+  assert.deepEqual(log[0], ["scene", "scene-trap"]);
 });
 
 test("Touch Deck actions list, change and trigger traps without overwriting Touch Deck's own actions", async () => {

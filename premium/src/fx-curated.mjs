@@ -192,7 +192,10 @@ export function createCuratedProvider({ isActive, exists, sequence, reducedMotio
     async play({ behavior, trap, targets = [] }) {
       const steps = extra()[trap.presetId] ?? curated[trap.presetId];
       if ( !steps ) return false;
-      const seq = sequence();
+      // Play on the trap's own scene: the active GM may be looking at a different one.
+      const sceneId = behavior?.region?.parent?.id;
+      const made = sequence();
+      const seq = sceneId && typeof made.scene === "function" ? made.scene(sceneId) : made;
       const queued = buildSequence(seq, steps, { behavior, trap, targets, exists, reducedMotion: reducedMotion() });
       if ( !queued ) return false;
       await seq.play();

@@ -23,6 +23,7 @@ test("the dispatcher tries providers by priority and survives failures", async (
 function fakeSequence(log) {
   return () => {
     const seq = {
+      scene(id) { log.push(["scene", id]); return seq; },
       effect() {
         const effect = {};
         for ( const method of ["file", "atLocation", "stretchTo"] ) {
@@ -56,4 +57,21 @@ test("the Sequencer provider plays the first resolvable JB2A key and declines ot
   const target = { object: { id: "token" } };
   assert.equal(await dartProvider.play({ behavior, trap: { presetId: "srd.poisoned-darts" }, targets: [target, {}] }), true);
   assert.equal(darts.filter(([method]) => method === "stretchTo").length, 1);
+});
+
+test("the animation is played on the trap's scene, not the one the GM happens to be viewing", async () => {
+  // QA: with the GM on another scene the trap resolved but players on the trap's scene saw no animation.
+  const log = [];
+  const provider = createSequencerProvider({ isActive: () => true, exists: () => true, sequence: fakeSequence(log) });
+  const behavior = { region: { id: "r1", parent: { id: "scene-trap" }, bounds: { x: 0, y: 0, center: { x: 5, y: 5 } } } };
+  const trap = { presetId: "srd.poisoned-darts" };
+  assert.equal(await provider.play({ behavior, trap, targets: [{ object: { id: "token" } }] }), true);
+  assert.deepEqual(log[0], ["scene", "scene-trap"]);
+
+  // A Sequence without .scene() (an older Sequencer) still plays rather than throwing.
+  const plain = [];
+  const plainProvider = createSequencerProvider({ isActive: () => true, exists: () => true,
+    sequence: () => ({ effect: () => ({ file: () => ({ atLocation: () => ({ stretchTo: () => ({}) }) }) }), play: async () => { plain.push("play"); } }) });
+  assert.equal(await plainProvider.play({ behavior, trap, targets: [{ object: { id: "token" } }] }), true);
+  assert.deepEqual(plain, ["play"]);
 });
