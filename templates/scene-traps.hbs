@@ -1,4 +1,17 @@
 <section class="trapwright-scene-traps">
+  <div class="trapwright-modes">
+    {{#each modes}}
+    <div class="trapwright-mode" role="group" aria-label="{{label}}">
+      <span class="trapwright-mode-label">{{label}}</span>
+      <div class="trapwright-segmented">
+        {{#each choices}}
+        <button type="button" data-action="setMode" data-setting="{{../setting}}" data-value="{{value}}"
+          class="{{#if active}}active{{/if}}" aria-pressed="{{active}}">{{label}}</button>
+        {{/each}}
+      </div>
+    </div>
+    {{/each}}
+  </div>
   {{#if traps.length}}
   <div class="trapwright-actions-row">
     <button type="button" data-action="manageAll" data-operation="reveal">{{localize "TRAPWRIGHT.SceneTraps.RevealAll"}}</button>
@@ -9,17 +22,20 @@
     <li data-trap="{{uuid}}">
       <div class="trapwright-trap-summary">
         <strong>{{name}}</strong>
-        <span>{{state}} · {{localize "TRAPWRIGHT.SceneTraps.Level" level=level}} · {{localize "TRAPWRIGHT.SceneTraps.Fires" fires=fires}}</span>
+        <span class="trapwright-chips">
+          {{#each chips}}<span class="trapwright-chip trapwright-chip-{{kind}} trapwright-chip-{{value}}">{{text}}</span>{{/each}}
+        </span>
       </div>
+      {{#if stats.length}}
+      <ul class="trapwright-stats">
+        {{#each stats}}<li><i class="{{icon}}" aria-hidden="true"></i> {{text}}</li>{{/each}}
+      </ul>
+      {{/if}}
       <div class="trapwright-actions-row">
-        <button type="button" data-action="edit" {{disabled inFlight}}>{{localize "TRAPWRIGHT.Editor.Title"}}</button>
-        <button type="button" data-action="pan">{{localize "TRAPWRIGHT.SceneTraps.Pan"}}</button>
-        <button type="button" data-action="manage" data-operation="reveal" {{disabled inFlight}}>{{localize "TRAPWRIGHT.SceneTraps.Reveal"}}</button>
-        <button type="button" data-action="manage" data-operation="hide" {{disabled inFlight}}>{{localize "TRAPWRIGHT.SceneTraps.Hide"}}</button>
-        <button type="button" data-action="manage" data-operation="arm" {{disabled inFlight}}>{{localize "TRAPWRIGHT.SceneTraps.Arm"}}</button>
-        <button type="button" data-action="manage" data-operation="disarm" {{disabled inFlight}}>{{localize "TRAPWRIGHT.SceneTraps.Disarm"}}</button>
-        <button type="button" data-action="manage" data-operation="trigger" {{disabled inFlight}}>{{localize "TRAPWRIGHT.SceneTraps.Trigger"}}</button>
-        <button type="button" data-action="manage" data-operation="reset" {{disabled inFlight}}>{{localize "TRAPWRIGHT.SceneTraps.Reset"}}</button>
+        {{#each actions}}
+        <button type="button" class="trapwright-icon-button" data-action="{{action}}" data-operation="{{operation}}"
+          title="{{tooltip}}" aria-label="{{tooltip}}" {{disabled ../inFlight}}><i class="{{icon}}" aria-hidden="true"></i></button>
+        {{/each}}
       </div>
     </li>
     {{/each}}

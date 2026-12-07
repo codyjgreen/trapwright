@@ -1,7 +1,7 @@
 <section class="trapwright-palette">
   <div class="trapwright-palette-filters">
     <label>{{localize "TRAPWRIGHT.Palette.Search"}} <input type="search" name="search"></label>
-    <label>{{localize "TRAPWRIGHT.Palette.Level"}} <input type="number" name="level" min="1" max="20" step="1" value="1"></label>
+    <label>{{localize "TRAPWRIGHT.Palette.Level"}} <input type="number" name="level" min="1" max="20" step="1" value="{{level}}"></label>
     <label>{{localize "TRAPWRIGHT.Palette.Severity"}}
       <select name="severity">
         <option value="">{{localize "TRAPWRIGHT.Palette.All"}}</option>
@@ -22,9 +22,10 @@
     <li data-preset="{{id}}">
       <div class="trapwright-trap-summary">
         <strong>{{#if iconImage}}<img src="{{iconImage}}" alt="" width="18" height="18">{{else}}<i class="{{iconClass}}" aria-hidden="true"></i>{{/if}} {{name}}</strong>
-        <span data-severity></span>
+        <span data-severity class="trapwright-chip trapwright-chip-severity"></span>
       </div>
       {{#if text}}<p>{{text}}</p>{{/if}}
+      <ul class="trapwright-stats" data-stats></ul>
       <div class="trapwright-actions-row">
         <button type="button" data-action="place">{{localize "TRAPWRIGHT.Palette.Place"}}</button>
         <button type="button" data-action="draw">{{localize "TRAPWRIGHT.Palette.Draw"}}</button>

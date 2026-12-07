@@ -2,9 +2,24 @@ import { startTrapDrawing } from "./draw-placement.mjs";
 import { TRAP_ICON } from "../config.mjs";
 import { isTrapLevel } from "../core/scaling.mjs";
 import { presetSeverity, snapToGridVertex, trapRegionData } from "../region/placement.mjs";
+import { averagePartyLevel, rememberedLevel } from "./party-level.mjs";
+import { presetSummary } from "./trap-stats.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const PREFIX = "TRAPWRIGHT.Palette";
+const LEVEL_KEY = "trapwright.paletteLevel";
+
+/** dnd5e's own names for the numbers on a card. */
+function cardLabels() {
+  const dnd5e = CONFIG.DND5E ?? {};
+  return {
+    skill: key => dnd5e.skills?.[key]?.label ?? key,
+    tool: key => dnd5e.tools?.[key]?.label ?? key,
+    ability: key => dnd5e.abilities?.[key]?.label ?? key,
+    condition: id => CONFIG.statusEffects?.find(effect => effect.id === id)?.name ?? id,
+    damageType: key => dnd5e.damageTypes?.[key]?.label ?? key
+  };
+}
 
 export class TrapPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -25,6 +40,8 @@ export class TrapPalette extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
+    // The GM's last choice wins; otherwise start at the party's average level.
+    context.level = rememberedLevel(localStorage.getItem(LEVEL_KEY)) ?? averagePartyLevel(game.actors?.contents ?? []);
     context.presets = this.registry.list().sort((a, b) => a.name.localeCompare(b.name)).map(preset => ({
       ...preset,
       iconClass: !preset.icon ? TRAP_ICON : preset.icon.startsWith("fa-") ? preset.icon : null,
@@ -38,7 +55,13 @@ export class TrapPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   _onRender(context, options) {
     super._onRender(context, options);
     const root = this.element.querySelector(".trapwright-palette");
-    root.addEventListener("input", () => this.#filter(root));
+    root.addEventListener("input", event => {
+      if ( event.target.name === "level" ) {
+        const level = event.target.valueAsNumber;
+        if ( isTrapLevel(level) ) localStorage.setItem(LEVEL_KEY, String(level));
+      }
+      this.#filter(root);
+    });
     this.#filter(root);
   }
 
@@ -51,14 +74,38 @@ export class TrapPalette extends HandlebarsApplicationMixin(ApplicationV2) {
     let matches = 0;
     for ( const card of root.querySelectorAll("[data-preset]") ) {
       const preset = this.registry.get(card.dataset.preset);
-      const currentSeverity = presetSeverity(preset, isTrapLevel(level) ? level : 1);
+      const summary = presetSummary(preset, isTrapLevel(level) ? level : 1, cardLabels());
+      const currentSeverity = summary.severity;
       card.hidden = Boolean((severity && severity !== currentSeverity) || (pack && preset.pack !== pack)
         || (search && !preset.name.toLocaleLowerCase().includes(search)));
-      card.querySelector("[data-severity]").textContent = game.i18n.localize(`TRAPWRIGHT.Choices.severity.${currentSeverity}`);
+      const chip = card.querySelector("[data-severity]");
+      chip.textContent = game.i18n.localize(`TRAPWRIGHT.Choices.severity.${currentSeverity}`);
+      chip.className = `trapwright-chip trapwright-chip-severity trapwright-chip-severity-${currentSeverity}`;
+      this.#fill(card.querySelector("[data-stats]"), summary);
       for ( const button of card.querySelectorAll("button") ) button.disabled = !isTrapLevel(level);
       matches += Number(!card.hidden);
     }
     root.querySelector("[data-empty]").hidden = matches > 0;
+  }
+
+  /** Draw a card's numbers, so a level change updates them without re-rendering the window. */
+  #fill(list, summary) {
+    list.replaceChildren();
+    const add = (icon, text) => {
+      const item = document.createElement("li");
+      if ( icon ) {
+        const glyph = document.createElement("i");
+        glyph.className = icon;
+        glyph.setAttribute("aria-hidden", "true");
+        item.append(glyph, " ");
+      }
+      item.append(text);
+      list.append(item);
+    };
+    for ( const part of summary.stats ) add(part.icon, part.text);
+    if ( summary.size ) add("fa-solid fa-border-all", `${summary.size} squares`);
+    add("fa-solid fa-users", game.i18n.localize(`${PREFIX}.Affects.${summary.affects}`));
+    add("fa-solid fa-clock-rotate-left", game.i18n.localize(`${PREFIX}.Resets.${summary.resets}`));
   }
 
   static #credits() {
